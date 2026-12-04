@@ -1,0 +1,25 @@
+.git
+.github
+.env
+.DS_Store
+/dist
+/[[ .ProjectName ]]
+docs
+taskfiles
+[[- if .WithImage ]]
+test
+[[- end ]]
+.dockerignore
+.editorconfig
+.gitignore
+.golangci.yml
+.goreleaser.yml
+.hadolint.yml
+.markdownlint-cli2.yaml
+AGENTS.md
+CLAUDE.md
+compose.yml
+Dockerfile
+LICENSE
+README.md
+Taskfile.dist.yml

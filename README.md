@@ -1,2 +1,83 @@
 # specs-go-cli-template
-A Specs template for Go CLI projects.
+
+A [Specs](https://github.com/specsnl/specs-cli) template for Go CLI projects.
+
+It holds what the specsnl Go CLIs ([specs-cli](https://github.com/specsnl/specs-cli),
+[labelsync](https://github.com/specsnl/labelsync), [gh-release-changes](https://github.com/specsnl/gh-release-changes)
+and [tofu-age](https://github.com/specsnl/tofu-age)) have in common:
+
+- a Cobra command tree with `version` and `--version`, the version injected at build time, and tests;
+- every command run through [Task](https://taskfile.dev) in Docker Compose services, with `task checkall` mirroring CI;
+- golangci-lint, goreleaser, markdownlint, `.editorconfig`, `AGENTS.md` and `CLAUDE.md`;
+- the `CI`, `Markdown` and `Release` workflows, Dependabot, and rulesets for `main` and `v*` tags.
+
+## Install/Usage instructions
+
+**Requirements:**
+
+- [Specs CLI](https://github.com/specsnl/specs-cli)
+- [Task](https://taskfile.dev) and Docker, for the post-use hook that aligns the Markdown tables
+
+Download the template and store it locally:
+
+```bash
+specs template download specsnl/specs-go-cli-template go-cli
+specs template use go-cli <dir-name>
+```
+
+Or use it directly without downloading:
+
+```bash
+specs use specsnl/specs-go-cli-template <dir-name>
+```
+
+Then create the GitHub repository, push, and import the rulesets in `.github/rulesets/` under the repository's
+Settings → Rules → Rulesets.
+
+## Variables
+
+| Variable             | Default                      | What it does                                                                                                              |
+|----------------------|------------------------------|---------------------------------------------------------------------------------------------------------------------------|
+| `ProjectName`        | `acme`                       | The binary, and the name of the images and casks                                                                          |
+| `ProjectDescription` | `An Acme command-line tool.` | One sentence, used in the README, the command's help and the cask                                                         |
+| `RepoName`           | `specsnl/acme`               | The GitHub repository; the Go module is `github.com/<RepoName>`                                                           |
+| `Platforms`          | `linux and darwin`           | Or `linux` only, for a tool that only runs on servers. Always amd64 and arm64                                             |
+| `UseDockerfile`      | `true`                       | A `Dockerfile` for the builds, with hadolint and the `Dockerfile lint` job. Without it, Task builds in the `golang` image |
+| `PublishImage`       | `false`                      | Needs the Dockerfile. Publishes `ghcr.io/<RepoName>` (scratch) and `-debian` on every release, with smoke tests           |
+| `AddDocsSite`        | `false`                      | A Hugo site on the Hextra theme in `docs/`, published with GitHub Pages                                                   |
+| `DocsDomain`         | `<ProjectName>.specs.dev`    | Only with the docs site: its base URL. Set the same custom domain in the repository's Pages settings                      |
+| `AddHomebrewCask`    | `false`                      | The `<name>` and `<name>@rc` casks in `specsnl/homebrew-tap`; needs the `HOMEBREW_TAP_GITHUB_TOKEN` org secret            |
+
+Pass them with `--arg`, e.g. `--arg ProjectName=herdr-autostop --arg Platforms=linux`, or answer the prompts.
+
+Left out on purpose, because only one or two of the CLIs have them: vhs demo recordings, gh extension assets and
+an integration-test job.
+
+## Developing the template
+
+The template uses `[[ ]]` delimiters, so the `{{ }}` of the workflows, Taskfiles and Hugo pass through untouched.
+``template/[[`.gitignore`]]`` renders to `.gitignore`; under its plain name it would apply to this repository.
+
+Put the files of an option under one conditional directory, so the condition is written once: a directory whose name
+renders empty is skipped with everything under it. Two source directories may render to the same path, so the docs
+site lives in `template/[[ if .AddDocsSite ]]docs[[ end ]]/` and merges into the `docs/` that always holds
+`design.md`.
+
+```bash
+task check   # render three combinations into /tmp and run every check in each
+task test    # render into ../specs-go-cli-template-test to push to the test repository
+task update  # save this checkout as the local specs-go-cli-template template
+```
+
+`task check` renders the defaults, every option, and the minimal combination (no Dockerfile, linux only). In each
+it runs `task checkall`, `task build` and `task release:dry-run`, and in the full one also `task image:smoke` and
+`task docs:build`.
+
+[specs-go-cli-template-test](https://github.com/specsnl/specs-go-cli-template-test) is where a render runs on
+GitHub: `task test -- --arg PublishImage=true`, then `git push --force origin main` in the render.
+
+Run `task --list` for every task.
+
+## License
+
+The MIT License (MIT). Please see [License File](LICENSE) for more information.

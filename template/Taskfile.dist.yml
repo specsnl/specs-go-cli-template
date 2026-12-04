@@ -1,0 +1,57 @@
+# https://taskfile.dev
+version: "3"
+
+includes:
+  dc: ./taskfiles/Taskfile.dc.yml
+[[- if .AddDocsSite ]]
+  docs: ./taskfiles/Taskfile.docs.yml
+[[- end ]]
+[[- if .WithImage ]]
+  image: ./taskfiles/Taskfile.image.yml
+[[- end ]]
+  md: ./taskfiles/Taskfile.md.yml
+  release: ./taskfiles/Taskfile.release.yml
+  go:
+    taskfile: ./taskfiles/Taskfile.go.yml
+    flatten: true
+  lint:
+    taskfile: ./taskfiles/Taskfile.lint.yml
+    flatten: true
+
+silent: true
+
+tasks:
+
+  checkall:
+[[- if .UseDockerfile ]]
+    desc: Run every check — the tidy check, golangci-lint, hadolint, the Go tests, the goreleaser check, and markdownlint
+    summary: |
+      The full local check sequence: tidy:check, lint, lint:docker, test, release:check, md:check.
+[[- else ]]
+    desc: Run every check — the tidy check, golangci-lint, the Go tests, the goreleaser check, and markdownlint
+    summary: |
+      The full local check sequence: tidy:check, lint, test, release:check, md:check.
+[[- end ]]
+
+      Every step reports; none of them writes. Run this before opening a pull request.
+    cmds:
+      - task: tidy:check
+      - task: lint
+[[- if .UseDockerfile ]]
+      - task: lint:docker
+[[- end ]]
+      - task: test
+      - task: release:check
+      - task: md:check
+
+  cleanup:
+    desc: Cleanup workspace
+    summary: |
+      Cleanup of almost all gitignored files, untracked files and development containers.
+
+      The following files/dirs are excluded: none
+    cmds:
+      - docker compose --profile "*" down --remove-orphans
+      - git clean
+        -xd
+        --force

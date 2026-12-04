@@ -1,0 +1,68 @@
+# https://taskfile.dev
+version: "3"
+
+vars:
+  IMAGE: '{{ .IMAGE | default "[[ .Image ]]" }}'
+  [[ .VersionArg ]]:
+    sh: described=$(git describe --tags --always --dirty="-dev" 2>/dev/null || echo "dev"); echo "${described#v}"
+
+tasks:
+
+  build:
+    desc: Build both published runtime images for the host platform
+    summary: |
+      Builds the two stages the release workflow publishes and loads them into
+      the local docker:
+
+        [[ .Image ]]:dev          the scratch image, `binary` stage
+        [[ .Image ]]:dev-debian   the debian image, `debian` stage
+
+      Host platform only: --load writes into the docker image store, which holds
+      one platform per tag.
+    cmds:
+      - task: build:one
+        vars: { TARGET: binary, TAG: dev }
+      - task: build:one
+        vars: { TARGET: debian, TAG: dev-debian }
+
+  build:one:
+    internal: true
+    cmds:
+      - >-
+        docker buildx build .
+        --target {{ .TARGET }}
+        --tag {{ .IMAGE }}:{{ .TAG }}
+        --build-arg [[ .VersionArg ]]={{ .[[ .VersionArg ]] }}
+        --load
+    requires:
+      vars: [TARGET, TAG]
+
+  smoke:
+    desc: Build both runtime images and run the acceptance checks CI runs
+    summary: |
+      Runs test/image.bats against each image, the same file the `Image (...)`
+      jobs in ci.yml run.
+
+      The checks drive docker through a socket proxy, so they need the daemon on
+      the host rather than the one `task build` uses.
+    deps: [build]
+    cmds:
+      - mkdir -p /tmp/[[ .ProjectName ]]-image-smoke
+      - defer: docker compose --profile image rm --stop --force docker-socket-proxy
+      - task: smoke:one
+        vars: { TARGET: binary, TAG: dev }
+      - task: smoke:one
+        vars: { TARGET: debian, TAG: dev-debian }
+
+  smoke:one:
+    internal: true
+    cmds:
+      - task: :dc:run:bats
+        vars:
+          RUN_FLAGS: >-
+            --env IMAGE={{ .IMAGE }}:{{ .TAG }}
+            --env EXPECTED_VERSION={{ .[[ .VersionArg ]] }}
+            --env TARGET={{ .TARGET }}
+          SUB_CMD: test/image.bats
+    requires:
+      vars: [TARGET, TAG]
