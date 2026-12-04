@@ -8,7 +8,8 @@ and [tofu-age](https://github.com/specsnl/tofu-age)) have in common:
 
 - a Cobra command tree with `version` and `--version`, the version injected at build time, and tests;
 - every command run through [Task](https://taskfile.dev) in Docker Compose services, with `task checkall` mirroring CI;
-- golangci-lint, goreleaser, markdownlint, `.editorconfig`, `AGENTS.md` and `CLAUDE.md`;
+- golangci-lint, with gofmt checked in `task lint` and CI and applied by `task fmt`; goreleaser, markdownlint,
+  `.editorconfig`, `AGENTS.md` and `CLAUDE.md`;
 - the `CI`, `Markdown` and `Release` workflows, Dependabot, and rulesets for `main` and `v*` tags.
 
 ## Install/Usage instructions
