@@ -1,0 +1,182 @@
+volumes:
+  cache:
+
+services:
+  volume-init:
+    # Latest version: https://hub.docker.com/_/busybox/tags
+    image: busybox:1.38.0-musl
+    user: root
+    volumes:
+      - cache:/cache
+    command:
+      - sh
+      - -c
+      - |
+        mkdir -p /cache/go-build
+        mkdir -p /cache/go-mod
+        mkdir -p /cache/golangci-lint
+        mkdir -p /cache/npm
+        chown -R ${FIXUID:-1000}:${FIXGID:-1000} /cache
+
+  go-builder:
+    profiles: ["build"]
+    user: ${FIXUID:-1000}:${FIXGID:-1000}
+[[- if .UseDockerfile ]]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder-download
+[[- else ]]
+    # Latest version: https://hub.docker.com/_/golang/tags
+    image: golang:1.27.4-trixie
+[[- end ]]
+    working_dir: /src
+    environment:
+      GOCACHE: /cache/go-build
+      GOMODCACHE: /cache/go-mod
+    volumes:
+      - .:/src
+      - cache:/cache
+[[- if .UseDockerfile ]]
+
+  go-binary:
+    profiles: ["build"]
+    user: ${FIXUID:-1000}:${FIXGID:-1000}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: export
+    environment:
+      GOCACHE: /cache/go-build
+      GOMODCACHE: /cache/go-mod
+    volumes:
+      - cache:/cache
+[[- end ]]
+
+  goreleaser:
+    profiles: ["build"]
+    user: ${FIXUID:-1000}:${FIXGID:-1000}
+    # Latest version: https://hub.docker.com/r/goreleaser/goreleaser/tags
+    image: goreleaser/goreleaser:v2.20.4
+    working_dir: /src
+    environment:
+      GOCACHE: /cache/go-build
+      GOMODCACHE: /cache/go-mod
+      # The image pins GOTOOLCHAIN=local, so its bundled Go has to satisfy the
+      # `go` directive in go.mod or the release fails before it builds anything.
+      # `auto` lets go.mod stay the single pin, as it is for the release workflow.
+      GOTOOLCHAIN: auto
+      # Running as the host user leaves HOME at /, where git cannot write the
+      # safe.directory entry goreleaser adds for the mounted checkout.
+      HOME: /tmp
+    volumes:
+      - .:/src
+      - cache:/cache
+
+  golangci-lint:
+    profiles: ["lint"]
+    user: ${FIXUID:-1000}:${FIXGID:-1000}
+    # Latest version: https://hub.docker.com/r/golangci/golangci-lint/tags
+    # Keep in step with the golangci-lint-action version in .github/workflows/ci.yml.
+    image: golangci/golangci-lint:v2.15.0-alpine
+    working_dir: /src
+    environment:
+      GOCACHE: /cache/go-build
+      GOMODCACHE: /cache/go-mod
+      GOLANGCI_LINT_CACHE: /cache/golangci-lint
+    volumes:
+      - .:/src
+      - cache:/cache
+[[- if .UseDockerfile ]]
+
+  hadolint:
+    profiles: ["lint"]
+    user: ${FIXUID:-1000}:${FIXGID:-1000}
+    # Latest version: https://hub.docker.com/r/hadolint/hadolint/tags
+    image: hadolint/hadolint:v2.15.1
+    working_dir: /src
+    volumes:
+      - .:/src
+[[- end ]]
+
+  node:
+    profiles: ["markdown"]
+    user: ${FIXUID:-1000}:${FIXGID:-1000}
+    # Latest version: https://hub.docker.com/_/node/tags
+    image: node:26.14.0-trixie
+    working_dir: /src
+    environment:
+      NPM_CONFIG_CACHE: /cache/npm
+    volumes:
+      - .:/src
+      - cache:/cache
+[[- if .AddDocsSite ]]
+
+  hugo:
+    profiles: ["docs"]
+    user: ${FIXUID:-1000}:${FIXGID:-1000}
+    # Latest version: https://hub.docker.com/r/hugomods/hugo/tags
+    # Keep in step with hugo-version in .github/workflows/docs.yml.
+    image: hugomods/hugo:debian-go-git-non-root-0.165.0
+    working_dir: /src/docs
+    environment:
+      GOCACHE: /cache/go-build
+      GOMODCACHE: /cache/go-mod
+    volumes:
+      - .:/src
+      - cache:/cache
+    ports:
+      - "1313:1313"
+
+  docs-preview:
+    profiles: ["docs"]
+    # nginx drops to its own unprivileged worker after binding port 80 and
+    # writing its pid, so this one service stays on the image's default user.
+    # Latest version: https://hub.docker.com/_/nginx/tags
+    image: nginx:1.31.10-alpine
+    volumes:
+      - ./docs/public:/usr/share/nginx/html:ro
+      - ./docs/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "8080:80"
+[[- end ]]
+[[- if .WithImage ]]
+
+  bats:
+    profiles: ["image"]
+    user: ${FIXUID:-1000}:${FIXGID:-1000}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: bats
+    # Mounted at its own host path, and TMPDIR likewise: the tests run docker
+    # through the proxy, so the daemon resolves their bind mounts on the host.
+    # A container-only path would not exist there.
+    working_dir: ${PWD}
+    environment:
+      HOME: /tmp
+      DOCKER_HOST: tcp://docker-socket-proxy:2375
+      TMPDIR: /tmp/[[ .ProjectName ]]-image-smoke
+    depends_on:
+      - docker-socket-proxy
+    volumes:
+      - ${PWD}:${PWD}
+      - /tmp/[[ .ProjectName ]]-image-smoke:/tmp/[[ .ProjectName ]]-image-smoke
+
+  docker-socket-proxy:
+    profiles: ["image"]
+    # Latest version: https://hub.docker.com/r/tecnativa/docker-socket-proxy/tags
+    image: tecnativa/docker-socket-proxy:v0.5.0
+    environment:
+      ALLOW_START: 1
+      ALLOW_STOP: 1
+      CONTAINERS: 1
+      DISTRIBUTION: 1
+      IMAGES: 1
+      INFO: 1
+      NETWORKS: 1
+      POST: 1
+      VOLUMES: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+[[- end ]]

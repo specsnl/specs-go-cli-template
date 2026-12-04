@@ -1,0 +1,49 @@
+__delimiters:
+  left: "[["
+  right: "]]"
+
+# The binary, and the name in the Go module path, the images and the casks.
+ProjectName: acme
+ProjectDescription: An Acme command-line tool.
+RepoName: specsnl/acme
+# darwin is for the Macs; a tool that only runs on servers ships linux alone.
+Platforms:
+  - linux and darwin
+  - linux
+# A Dockerfile for the builds (and hadolint). Without it, Task builds in the golang image.
+UseDockerfile: true
+# Publish runtime images (scratch and debian) to ghcr.io on every release.
+PublishImage: false
+# A Hugo site on the Hextra theme in docs/, published with GitHub Pages.
+AddDocsSite: false
+DocsDomain: "[[ .ProjectName ]].specs.dev"
+# The `<name>` and `<name>@rc` casks in specsnl/homebrew-tap.
+AddHomebrewCask: false
+
+computed:
+  GoModule: >-
+    github.com/[[ .RepoName ]]
+  RepoOwner: >-
+    [[ .RepoName | regexReplaceAll "/.*$" "" ]]
+  RepoShortName: >-
+    [[ .RepoName | regexReplaceAll "^.*/" "" ]]
+  # The build argument and Task variable carrying the version, e.g. ACME_VERSION.
+  VersionArg: >-
+    [[ .ProjectName | toConstantCase ]]_VERSION
+  Image: >-
+    ghcr.io/[[ .RepoName ]]
+  Year: >-
+    [[ now | date "2006" ]]
+
+  # Empty when false, so the values work in [[ if ]] and in file names.
+  WithDarwin: >-
+    [[ if eq .Platforms "linux and darwin" ]]true[[ end ]]
+  WithImage: >-
+    [[ if and .UseDockerfile .PublishImage ]]true[[ end ]]
+
+hooks:
+  post-use:
+    - git init --initial-branch=main
+    # Rendered tables are only as aligned as the values in them.
+    - task md:fix
+    - git add .

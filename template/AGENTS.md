@@ -1,0 +1,117 @@
+# [[ .ProjectName ]]
+
+- **Binary:** `[[ .ProjectName ]]`
+- **Module:** `[[ .GoModule ]]`
+
+[[ .ProjectDescription ]] Scaffolded from
+[`specsnl/specs-go-cli-template`](https://github.com/specsnl/specs-go-cli-template); structure and conventions
+mirror [`specsnl/labelsync`](https://github.com/specsnl/labelsync) and
+[`specsnl/tofu-age`](https://github.com/specsnl/tofu-age).
+
+## Commands
+
+**Every command runs through [Task](https://taskfile.dev).** Never invoke `docker compose`, `go`, or `npx`
+directly — the Taskfile wraps Docker Compose services that pin the Go, golangci-lint, goreleaser and Node
+versions, and set the shared build caches. Running the underlying tool directly uses whatever happens to be
+installed locally, which is not what CI runs.
+
+The `volume-init` service creates the cache directories in the shared volume and hands them to the host user.
+Task runs it before any other service, with `docker compose run --rm` and at most once per invocation, so a run
+leaves no stopped containers behind.
+
+Run `task --list` for the full set. The ones used most:
+
+| Command | What it does |
+|---|---|
+| `task checkall` | Every check CI runs: `tidy:check`, `lint`,[[ if .UseDockerfile ]] `lint:docker`,[[ end ]] `test`, `release:check`, `md:check` |
+| `task tidy:check` | `go mod tidy -diff` — fails if `go.mod`/`go.sum` are untidy |
+| `task tidy` | `go mod tidy` |
+| `task lint` | `golangci-lint run` |
+| `task lint:fix` | `golangci-lint run --fix` |
+[[- if .UseDockerfile ]]
+| `task lint:docker` | `hadolint Dockerfile` |
+[[- end ]]
+| `task test` | `go test -race ./...` |
+| `task md:check` | markdownlint over every Markdown file |
+| `task md:fix` | Align Markdown tables, then apply autofixable rules |
+| `task build` | Build `./[[ .ProjectName ]]` for this machine |
+| `task release:check` | Validate `.goreleaser.yml` |
+| `task release:dry-run` | Build a snapshot release — the archives and `checksums.txt` — into `dist/` |
+[[- if .WithImage ]]
+| `task image:build` | Build the `binary` and `debian` runtime images for this machine |
+| `task image:smoke` | Build both images and run `test/image.bats` against them, as CI does |
+[[- end ]]
+[[- if .AddDocsSite ]]
+| `task docs:serve` | Hugo dev server with live reload at <http://localhost:1313> |
+| `task docs:preview` | Build the static site and serve it over nginx at <http://localhost:8080> |
+| `task docs:build` | Build the static site into `docs/public/` |
+| `task docs:mod:tidy` | Tidy the Hextra Hugo module in `docs/go.mod` |
+[[- end ]]
+| `task dc:shell` | Shell into the `go-builder` service |
+
+Run `task checkall` before pushing; it mirrors CI. Every step reports; none of them writes. `task build` runs
+`task lint` first, but not the tests or the Markdown checks.
+
+## Workflow
+
+- **Always work on a branch off `main`.** Implementing an issue starts with
+  `git checkout -b <type>/<short-slug> main` — never commit to `main` directly. Changes reach `main` through a
+  pull request, merged with a merge commit.
+- **One issue, one branch, one pull request.** Reference the issue in the PR description so it closes on merge.
+- **Run `task checkall` before pushing.**
+- **Close the loop against the issue.** Before opening the PR, re-read the issue, tick the checkboxes the change
+  satisfies, and say plainly in the PR what is left unticked and why.
+
+## Releasing
+
+Push a `v`-prefixed tag (`v1.2.0`, or `v1.2.0-rc.1` for a release candidate). The `Release` workflow then:
+
+- runs goreleaser, which publishes the archives and `checksums.txt` to a GitHub release;
+[[- if .AddHomebrewCask ]]
+- updates the `[[ .ProjectName ]]@rc` cask in `specsnl/homebrew-tap` on every tag, and the `[[ .ProjectName ]]` cask on
+  finals only;
+[[- end ]]
+[[- if .WithImage ]]
+- publishes `[[ .Image ]]:<version>` (scratch) and `[[ .Image ]]:<version>-debian` for linux/amd64 and
+  linux/arm64.
+[[- end ]]
+
+The rulesets for `main` and for tags are in `.github/rulesets/`; import them under the repository's Settings → Rules →
+Rulesets.
+
+## Conventions
+
+- **The product goes to stdout; diagnostics and errors go to stderr.**
+- **`main` is the only place that calls `os.Exit`, and the only place that prints an error.** Commands return
+  errors. The root sets `SilenceUsage` and `SilenceErrors`, so Cobra prints neither a usage block nor its own
+  copy of the error.
+- **Sentinel errors are always wrapped with `%w`**, so `errors.Is` keeps matching through every layer that adds
+  context.
+- **Code changes require tests and docs.** Add or update `*_test.go` files covering the changed behaviour, and
+  update [docs/design.md](./docs/design.md) when the change affects a documented design decision. Update the
+  README only when what [[ .ProjectName ]] *is*, or how it is installed, changes.
+- **Tests default to stdlib `testing`.** No test framework dependency. Prefer table-driven tests, and drive
+  commands through `cmd.NewRootCmd()` with `SetOut`/`SetErr` pointed at buffers, so a test asserts on exactly
+  what reaches each stream.
+- **`Version` stays at `internal/cmd.Version`.** [[ if .UseDockerfile ]]The Dockerfile[[ else ]]`task build`[[ end ]] and `.goreleaser.yml` inject it by that path with
+  `-ldflags -X`, and a test asserts that they still do.
+- **Keep paired versions in step:** the golangci-lint image in `compose.yml` and `version` in `ci.yml`[[ if .AddDocsSite ]], and the
+  `hugomods/hugo` tag in `compose.yml` and `hugo-version` in `docs.yml`[[ end ]].
+
+## Package layout
+
+```text
+[[ .ProjectName ]]/
+├── main.go          # cmd.Execute(), the single error print, os.Exit
+└── internal/
+    └── cmd/         # one file per Cobra command: root, version
+```
+
+## Documentation
+
+| File | Description |
+|---|---|
+| [docs/design.md](./docs/design.md) | The design: goals, decisions, CLI, package structure |
+[[- if .AddDocsSite ]]
+| `docs/content/` | The Hugo site on the Hextra theme, published at <https://[[ .DocsDomain ]]/> by the `Deploy Documentation` workflow on pushes to `main` that touch `docs/` |
+[[- end ]]
