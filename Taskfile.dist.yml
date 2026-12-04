@@ -1,0 +1,114 @@
+# https://taskfile.dev
+version: "3"
+
+silent: true
+
+vars:
+  SPECS_TEMPLATE_NAME: specs-go-cli-template
+  SPECS_TEMPLATE_TEST_NAME: '{{ .SPECS_TEMPLATE_NAME }}-test'
+  # Where `task check` renders its combinations; each is removed and rendered again.
+  RENDER_DIR: '{{ .RENDER_DIR | default "/tmp/specs-go-cli-template-check" }}'
+
+tasks:
+
+  update:
+    desc: Save this checkout as the specs template
+    deps: [cleanup:ignored]
+    cmds:
+      - specs template save . "{{ .SPECS_TEMPLATE_NAME }}" --force
+
+  check:
+    desc: Render three combinations of the template and run every check in each
+    summary: |
+      Renders into {{ .RENDER_DIR }}, from this checkout:
+
+        default   the project.yml defaults (Dockerfile, linux and darwin)
+        full      every option: published image, docs site, Homebrew cask
+        minimal   no Dockerfile, linux only
+
+      In each it commits, tags v0.1.0, and runs `task checkall`, `task build` and
+      `task release:dry-run`; in full also `task image:smoke` and `task docs:build`.
+      Every render runs its own post-use hooks, so this needs Docker and the specs CLI.
+    cmds:
+      - task: check:one
+        vars:
+          NAME: default
+      - task: check:one
+        vars:
+          NAME: full
+          ARGS: >-
+            --arg ProjectName=demo-cli --arg RepoName=specsnl/demo-cli --arg DocsDomain=demo-cli.specs.dev
+            --arg PublishImage=true --arg AddDocsSite=true --arg AddHomebrewCask=true
+          EXTRA: image:smoke docs:build
+      - task: check:one
+        vars:
+          NAME: minimal
+          ARGS: --arg ProjectName=mini --arg RepoName=specsnl/mini --arg UseDockerfile=false --arg Platforms=linux
+
+  check:one:
+    internal: true
+    vars:
+      DIR: '{{ .RENDER_DIR }}/{{ .NAME }}'
+    cmds:
+      - echo "── {{ .NAME }}"
+      - rm -rf "{{ .DIR }}"
+      - mkdir -p "{{ .RENDER_DIR }}"
+      - specs use ./ "{{ .DIR }}" --use-defaults --yes {{ .ARGS }}
+      - git -C "{{ .DIR }}" -c user.name=check -c user.email=check@example.invalid commit --quiet --no-verify -m "Initial commit"
+      - git -C "{{ .DIR }}" tag v0.1.0
+      - for: [checkall, build, release:dry-run]
+        cmd: cd "{{ .DIR }}" && task {{ .ITEM }}
+      - for: { var: EXTRA }
+        cmd: cd "{{ .DIR }}" && task {{ .ITEM }}
+    requires:
+      vars: [NAME]
+
+  test:
+    desc: Render the template into ../{{ .SPECS_TEMPLATE_TEST_NAME }} to push to the test repository
+    summary: |
+      Pass variables after --, e.g. `task test -- --arg PublishImage=true`. The render is
+      committed and given the test repository as origin; push it yourself with
+      `git push --force origin main`, which replaces what the test repository holds.
+    deps: [cleanup:ignored, test:cleanup]
+    cmds:
+      - specs template save . "{{ .SPECS_TEMPLATE_TEST_NAME }}" --force
+      - specs template use "{{ .SPECS_TEMPLATE_TEST_NAME }}" "../{{ .SPECS_TEMPLATE_TEST_NAME }}" --use-defaults --yes --arg RepoName=specsnl/{{ .SPECS_TEMPLATE_TEST_NAME }} {{ .CLI_ARGS }}
+      - git -C "../{{ .SPECS_TEMPLATE_TEST_NAME }}" commit -m "Initial commit"
+      - git -C "../{{ .SPECS_TEMPLATE_TEST_NAME }}" remote add origin git@github.com:specsnl/{{ .SPECS_TEMPLATE_TEST_NAME }}.git
+
+  test:interactive:
+    desc: Render the template into ../{{ .SPECS_TEMPLATE_TEST_NAME }}, answering the prompts
+    deps: [cleanup:ignored, test:cleanup]
+    interactive: true
+    cmds:
+      - specs template save . "{{ .SPECS_TEMPLATE_TEST_NAME }}" --force
+      - specs template use "{{ .SPECS_TEMPLATE_TEST_NAME }}" "../{{ .SPECS_TEMPLATE_TEST_NAME }}"
+      - git -C "../{{ .SPECS_TEMPLATE_TEST_NAME }}" commit -m "Initial commit"
+      - git -C "../{{ .SPECS_TEMPLATE_TEST_NAME }}" remote add origin git@github.com:specsnl/{{ .SPECS_TEMPLATE_TEST_NAME }}.git
+
+  test:cleanup:
+    desc: Remove the test render and its registered template
+    dir: ..
+    status:
+      - test ! -d "{{ .SPECS_TEMPLATE_TEST_NAME }}"
+    cmds:
+      - cd "{{ .SPECS_TEMPLATE_TEST_NAME }}" && docker compose --profile "*" down --remove-orphans
+      - rm -rf "{{ .SPECS_TEMPLATE_TEST_NAME }}"
+      - specs template delete "{{ .SPECS_TEMPLATE_TEST_NAME }}"
+
+  cleanup:ignored:
+    desc: Remove all git ignored files
+    internal: true
+    cmds:
+      - git clean -Xdf
+
+  cleanup:
+    desc: Cleanup of almost all git gitignored files and untracked files
+    prompt: This could potentially delete untracked files!! Do you want to continue?
+    cmds:
+      - git clean -xd --force
+
+  cleanup:dry-run:
+    desc: Display all files that are either ignored or untracked
+    cmds:
+      - git clean -xdn
