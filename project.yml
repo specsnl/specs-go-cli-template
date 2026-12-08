@@ -22,6 +22,9 @@ AddDocsSite: false
 DocsDomain: "[[ .ProjectName ]].specs.dev"
 # The `<name>` and `<name>@rc` casks in specsnl/homebrew-tap.
 AddHomebrewCask: false
+# A Runner for the programs the CLI runs, a recording fake for the tests, and the
+# deps seam in root.go that hands it to the commands.
+RunsCommands: false
 
 computed:
   GoModule: >-
