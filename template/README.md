@@ -36,6 +36,18 @@ docker run --rm [[ .Image ]] version
 [[ .ProjectName ]] version
 ```
 
+[[- if .UsesConfigFile ]]
+
+## Configuration
+
+`[[ .ProjectName ]]` reads `[[ .ProjectName ]].yml` (or `[[ .ProjectName ]].yaml`) from the working directory, else from
+`$XDG_CONFIG_HOME/[[ .ProjectName ]]/` (`~/.config/[[ .ProjectName ]]/`). Every key is optional; an unknown key is an error.
+
+```yaml
+greeting: Hello
+```
+[[- end ]]
+
 ## Development
 
 Every command runs through [Task](https://taskfile.dev) and Docker; see [AGENTS.md](AGENTS.md).

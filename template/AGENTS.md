@@ -105,6 +105,13 @@ Rulesets.
 - **Anything else a test has to replace goes into `deps`** in `root.go`: the environment, a clock, an HTTP
   client. `NewRootCmd` passes the real ones.
 [[- end ]]
+[[- if .UsesConfigFile ]]
+- **The config file is `[[ .ProjectName ]].yml` (or `.yaml`)**, read by `internal/config` from the working directory,
+  else from `$XDG_CONFIG_HOME/[[ .ProjectName ]]`. A new setting is a field on `config.Config` with a `yaml` tag, its
+  default in `Default()` and its checks in `Validate()`. Unknown keys are an error, so a typo never passes as a
+  setting that does nothing. Tests call `config.LoadFrom` or `config.Parse`, never `Load`, which reads the real
+  directories.
+[[- end ]]
 - **`Version` stays at `internal/cmd.Version`.** [[ if .UseDockerfile ]]The Dockerfile[[ else ]]`task build`[[ end ]] and `.goreleaser.yml` inject it by that path with
   `-ldflags -X`, and a test asserts that they still do.
 - **Keep paired versions in step:** the golangci-lint image in `compose.yml` and `version` in `ci.yml`[[ if .AddDocsSite ]], and the
@@ -116,12 +123,13 @@ Rulesets.
 [[ .ProjectName ]]/
 ├── main.go          # cmd.Execute(), the single error print, os.Exit
 └── internal/
+    [[ if or .UsesConfigFile .RunsCommands ]]├[[ else ]]└[[ end ]]── cmd/         # one file per Cobra command: root, version[[ if .RunsCommands ]]; deps, the test seam, in root.go[[ end ]]
+[[- if .UsesConfigFile ]]
+    [[ if .RunsCommands ]]├[[ else ]]└[[ end ]]── config/      # finds and decodes [[ .ProjectName ]].yml
+[[- end ]]
 [[- if .RunsCommands ]]
-    ├── cmd/         # one file per Cobra command: root, version; deps, the test seam, in root.go
     └── infra/       # the Runner every program runs through
         └── infratest/   # the fake Runner for the tests
-[[- else ]]
-    └── cmd/         # one file per Cobra command: root, version
 [[- end ]]
 ```
 
