@@ -2,27 +2,37 @@
 //
 // # No os.Exit here
 //
-// Commands return errors; main prints them and turns them into the exit code.
-// os.Exit skips deferred cleanup, so calling it inside a command would leave
-// writers unflushed.
+// Commands return errors; main prints them and turns them into the exit code
+// with exit.Of. os.Exit skips deferred cleanup, so calling it inside a command
+// would leave writers unflushed. A code other than 1 travels on an *exit.Err.
 package cmd
 
-[[ if .RunsCommands -]]
 import (
+	"context"
+	"io"
+	"log/slog"
+
 	"github.com/spf13/cobra"
+[[- if .RunsCommands ]]
 
 	"[[ .GoModule ]]/internal/infra"
-)
-[[- else -]]
-import "github.com/spf13/cobra"
 [[- end ]]
+)
 
-const flagVersion = "version"
+const (
+	flagDebug   = "debug"
+	flagVersion = "version"
+)
 
-// Execute builds the command tree and runs it against the process's arguments
-// and streams.
-func Execute() error {
-	return NewRootCmd().Execute()
+// levelSilent is above every slog level, so a logger at it writes nothing:
+// without --debug, slog is quiet, and what a user should read is written to
+// the command's streams instead.
+const levelSilent = slog.LevelError + 1
+
+// ExecuteContext builds the command tree and runs it against the process's
+// arguments and streams. Cancelling ctx cancels cmd.Context() in every command.
+func ExecuteContext(ctx context.Context) error {
+	return NewRootCmd().ExecuteContext(ctx)
 }
 
 [[- if .RunsCommands ]]
@@ -73,6 +83,19 @@ func newRootCmd(d deps) *cobra.Command {
 		// to main's. main owns the single print.
 		SilenceErrors: true,
 
+		// Persistent flags are parsed by now. A subcommand with a
+		// PersistentPreRunE of its own replaces this one; call setupLogger there
+		// too.
+		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
+			debug, _ := cmd.Flags().GetBool(flagDebug)
+
+			setupLogger(cmd.ErrOrStderr(), debug)
+
+			slog.Debug("running", "command", cmd.CommandPath(), "version", Version)
+
+			return nil
+		},
+
 		// The root has a RunE only so that --version has somewhere to be handled.
 		// Without the flag it prints the help. Args stays nil so Cobra's legacy
 		// validator keeps rejecting an unknown subcommand rather than silently
@@ -96,9 +119,23 @@ func newRootCmd(d deps) *cobra.Command {
 	// is what keeps --version and `version --dont-prettify` byte-identical.
 	cmd.Flags().Bool(flagVersion, false, "Print the version and exit (same as: version --dont-prettify)")
 
+	cmd.PersistentFlags().Bool(flagDebug, false, "Write debug diagnostics to stderr")
+
 	cmd.AddCommand(
 		newVersionCmd(),
 	)
 
 	return cmd
+}
+
+// setupLogger installs the default slog logger on stderr, never stdout, so a
+// debug line can't end up in the output a script reads. It writes at debug
+// level with --debug, and nothing without.
+func setupLogger(stderr io.Writer, debug bool) {
+	level := levelSilent
+	if debug {
+		level = slog.LevelDebug
+	}
+
+	slog.SetDefault(slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: level})))
 }
