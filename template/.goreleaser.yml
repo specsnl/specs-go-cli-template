@@ -12,7 +12,13 @@ builds:
       - -X [[ .GoModule ]]/internal/cmd.Version={{ .Version }}
     env:
       - CGO_ENABLED=0
-    goos: [[ if .WithDarwin ]][linux, darwin][[ else ]][linux][[ end ]]
+    goos:
+[[- if .WithLinux ]]
+      - linux
+[[- end ]]
+[[- if .WithDarwin ]]
+      - darwin
+[[- end ]]
     goarch: [amd64, arm64]
 
 archives:

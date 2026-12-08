@@ -47,8 +47,16 @@ jobs:
       - name: Test
         run: go test -race -count=1 ./...
 
+      # For every OS a release ships, not only the runner's: code behind a build
+      # tag for another OS has to compile too.
       - name: Build (smoke)
-        run: go build -o /dev/null .
+        run: |
+[[- if .WithLinux ]]
+          GOOS=linux go build -o /dev/null .
+[[- end ]]
+[[- if .WithDarwin ]]
+          GOOS=darwin go build -o /dev/null .
+[[- end ]]
 
       - name: Check the goreleaser config
         uses: goreleaser/goreleaser-action@v7

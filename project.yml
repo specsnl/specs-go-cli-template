@@ -6,13 +6,16 @@ __delimiters:
 ProjectName: acme
 ProjectDescription: An Acme command-line tool.
 RepoName: specsnl/acme
-# darwin is for the Macs; a tool that only runs on servers ships linux alone.
+# darwin is for the Macs; a tool that only runs on servers ships linux alone, and
+# one that only runs on a Mac (e.g. it calls pmset) ships darwin alone.
 Platforms:
   - linux and darwin
   - linux
+  - darwin
 # A Dockerfile for the builds (and hadolint). Without it, Task builds in the golang image.
 UseDockerfile: true
 # Publish runtime images (scratch and debian) to ghcr.io on every release.
+# Needs the Dockerfile and linux: the images are linux images.
 PublishImage: false
 # A Hugo site on the Hextra theme in docs/, published with GitHub Pages.
 AddDocsSite: false
@@ -36,10 +39,12 @@ computed:
     [[ now | date "2006" ]]
 
   # Empty when false, so the values work in [[ if ]] and in file names.
+  WithLinux: >-
+    [[ if ne .Platforms "darwin" ]]true[[ end ]]
   WithDarwin: >-
-    [[ if eq .Platforms "linux and darwin" ]]true[[ end ]]
+    [[ if ne .Platforms "linux" ]]true[[ end ]]
   WithImage: >-
-    [[ if and .UseDockerfile .PublishImage ]]true[[ end ]]
+    [[ if and .UseDockerfile .PublishImage .WithLinux ]]true[[ end ]]
 
 hooks:
   post-use:

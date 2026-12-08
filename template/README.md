@@ -9,7 +9,7 @@ Documentation: <https://[[ .DocsDomain ]]/>
 ## Install
 
 Download the archive for your platform from the [latest release](https://github.com/[[ .RepoName ]]/releases/latest).
-Each release has `[[ .ProjectName ]]_<os>_<arch>.tar.gz` for [[ if .WithDarwin ]]linux and darwin[[ else ]]linux[[ end ]] on amd64
+Each release has `[[ .ProjectName ]]_<os>_<arch>.tar.gz` for [[ .Platforms ]] on amd64
 and arm64, and a `checksums.txt`.
 [[- if .AddHomebrewCask ]]
 
