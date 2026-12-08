@@ -97,6 +97,14 @@ Rulesets.
 - **Tests default to stdlib `testing`.** No test framework dependency. Prefer table-driven tests, and drive
   commands through `cmd.NewRootCmd()` with `SetOut`/`SetErr` pointed at buffers, so a test asserts on exactly
   what reaches each stream.
+[[- if .RunsCommands ]]
+- **Run programs through the `infra.Runner`, never `os/exec` directly.** A command gets its runner from
+  `d.runnerFor(cmd)`; the tests in `internal/cmd` build the tree with `newRootCmd(deps{...})` through the harness
+  in `harness_test.go`, whose `infratest.Runner` records every call and answers it through `Handle`, so no test
+  runs a real program. depguard fails `task lint` on an `os/exec` import outside `internal/infra`.
+- **Anything else a test has to replace goes into `deps`** in `root.go`: the environment, a clock, an HTTP
+  client. `NewRootCmd` passes the real ones.
+[[- end ]]
 - **`Version` stays at `internal/cmd.Version`.** [[ if .UseDockerfile ]]The Dockerfile[[ else ]]`task build`[[ end ]] and `.goreleaser.yml` inject it by that path with
   `-ldflags -X`, and a test asserts that they still do.
 - **Keep paired versions in step:** the golangci-lint image in `compose.yml` and `version` in `ci.yml`[[ if .AddDocsSite ]], and the
@@ -108,7 +116,13 @@ Rulesets.
 [[ .ProjectName ]]/
 ├── main.go          # cmd.Execute(), the single error print, os.Exit
 └── internal/
+[[- if .RunsCommands ]]
+    ├── cmd/         # one file per Cobra command: root, version; deps, the test seam, in root.go
+    └── infra/       # the Runner every program runs through
+        └── infratest/   # the fake Runner for the tests
+[[- else ]]
     └── cmd/         # one file per Cobra command: root, version
+[[- end ]]
 ```
 
 ## Documentation

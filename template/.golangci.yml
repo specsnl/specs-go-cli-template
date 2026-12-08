@@ -5,7 +5,21 @@ linters:
     - wsl_v5
     - whitespace
     - modernize
+[[- if .RunsCommands ]]
+    - depguard
+[[- end ]]
   settings:
+[[- if .RunsCommands ]]
+    depguard:
+      rules:
+        runner:
+          files:
+            - $all
+            - "!**/internal/infra/*.go"
+          deny:
+            - pkg: os/exec
+              desc: run programs through infra.Runner, so the tests can replace them with infratest.Runner
+[[- end ]]
     errcheck:
       # Output to stdout/stderr is best-effort: reporting a failed write would
       # itself need a working stream.
