@@ -20,6 +20,10 @@ brew install specsnl/tap/[[ .ProjectName ]]
 ```
 
 `specsnl/tap/[[ .ProjectName ]]@rc` tracks the newest tag, release candidates included.
+
+The cask installs the bash, zsh and fish completions. If your shell doesn't pick them up, see
+[Homebrew's shell completion guide](https://docs.brew.sh/Shell-Completion). Without Homebrew, see
+`[[ .ProjectName ]] completion --help`.
 [[- end ]]
 [[- if .WithImage ]]
 
