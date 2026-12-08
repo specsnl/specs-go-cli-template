@@ -53,6 +53,10 @@ homebrew_casks:
     homepage: "https://github.com/[[ .RepoName ]]"
     description: "[[ .ProjectDescription | trimSuffix "." ]]"
     directory: Casks
+    # Homebrew runs `[[ .ProjectName ]] completion bash|zsh|fish` at install, and
+    # installs the scripts where each shell looks for them.
+    generate_completions_from_executable:
+      args: [completion]
     hooks:
       post:
         install_steps: |
