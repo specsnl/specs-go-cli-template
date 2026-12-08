@@ -19,6 +19,13 @@ cleanDestinationDir = true
 [params]
   description = "[[ .ProjectDescription ]]"
 
+  # The favicons in static/ are picked up by name; the logo needs naming here.
+  [params.navbar]
+    logo.path = "logo.svg"
+    logo.dark = "logo.svg"
+    logo.width = 28
+    logo.height = 28
+
   [params.mermaid]
     enable = true
 
