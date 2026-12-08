@@ -7,7 +7,15 @@
 // writers unflushed.
 package cmd
 
+[[ if .RunsCommands -]]
+import (
+	"github.com/spf13/cobra"
+
+	"[[ .GoModule ]]/internal/infra"
+)
+[[- else -]]
 import "github.com/spf13/cobra"
+[[- end ]]
 
 const flagVersion = "version"
 
@@ -17,6 +25,27 @@ func Execute() error {
 	return NewRootCmd().Execute()
 }
 
+[[- if .RunsCommands ]]
+
+// deps is what the commands reach outside the process. NewRootCmd passes the
+// real ones; the tests pass fakes. Add a field here, not a global, for the next
+// thing a test has to replace: the environment, a clock, an HTTP client.
+type deps struct {
+	// runner runs other programs; nil runs them as processes on the command's
+	// streams.
+	runner infra.Runner
+}
+
+// runnerFor is the Runner a command runs its programs through.
+func (d deps) runnerFor(cmd *cobra.Command) infra.Runner {
+	if d.runner != nil {
+		return d.runner
+	}
+
+	return infra.ExecRunner{Stdin: cmd.InOrStdin(), Stdout: cmd.OutOrStdout(), Stderr: cmd.ErrOrStderr()}
+}
+[[- end ]]
+
 // NewRootCmd builds the [[ .ProjectName ]] root command, with every subcommand
 // attached.
 //
@@ -24,6 +53,14 @@ func Execute() error {
 // cmd.SetOut/SetErr at buffers, execute — and that is the only way to assert
 // what reaches each stream.
 func NewRootCmd() *cobra.Command {
+[[- if .RunsCommands ]]
+	return newRootCmd(deps{})
+}
+
+// newRootCmd builds the tree on d. Hand d to every command that reaches outside
+// the process, e.g. newSyncCmd(d), and run programs through d.runnerFor(cmd).
+func newRootCmd(d deps) *cobra.Command {
+[[- end ]]
 	cmd := &cobra.Command{
 		Use:   "[[ .ProjectName ]]",
 		Short: "[[ .ProjectDescription | trimSuffix "." ]]",
