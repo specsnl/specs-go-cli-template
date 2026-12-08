@@ -37,17 +37,18 @@ Settings → Rules → Rulesets.
 
 ## Variables
 
-| Variable             | Default                      | What it does                                                                                                                     |
-|----------------------|------------------------------|----------------------------------------------------------------------------------------------------------------------------------|
-| `ProjectName`        | `acme`                       | The binary, and the name of the images and casks                                                                                 |
-| `ProjectDescription` | `An Acme command-line tool.` | One sentence, used in the README, the command's help and the cask                                                                |
-| `RepoName`           | `specsnl/acme`               | The GitHub repository; the Go module is `github.com/<RepoName>`                                                                  |
-| `Platforms`          | `linux and darwin`           | Or `linux` only, for a tool that only runs on servers, or `darwin` only, for one that only runs on a Mac. Always amd64 and arm64 |
-| `UseDockerfile`      | `true`                       | A `Dockerfile` for the builds, with hadolint and the `Dockerfile lint` job. Without it, Task builds in the `golang` image        |
-| `PublishImage`       | `false`                      | Needs the Dockerfile and linux. Publishes `ghcr.io/<RepoName>` (scratch) and `-debian` on every release, with smoke tests        |
-| `AddDocsSite`        | `false`                      | A Hugo site on the Hextra theme in `docs/`, published with GitHub Pages                                                          |
-| `DocsDomain`         | `<ProjectName>.specs.dev`    | Only with the docs site: its base URL. Set the same custom domain in the repository's Pages settings                             |
-| `AddHomebrewCask`    | `false`                      | The `<name>` and `<name>@rc` casks in `specsnl/homebrew-tap`; needs the `HOMEBREW_TAP_GITHUB_TOKEN` org secret                   |
+| Variable             | Default                      | What it does                                                                                                                                                                                        |
+|----------------------|------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `ProjectName`        | `acme`                       | The binary, and the name of the images and casks                                                                                                                                                    |
+| `ProjectDescription` | `An Acme command-line tool.` | One sentence, used in the README, the command's help and the cask                                                                                                                                   |
+| `RepoName`           | `specsnl/acme`               | The GitHub repository; the Go module is `github.com/<RepoName>`                                                                                                                                     |
+| `Platforms`          | `linux and darwin`           | Or `linux` only, for a tool that only runs on servers, or `darwin` only, for one that only runs on a Mac. Always amd64 and arm64                                                                    |
+| `UseDockerfile`      | `true`                       | A `Dockerfile` for the builds, with hadolint and the `Dockerfile lint` job. Without it, Task builds in the `golang` image                                                                           |
+| `PublishImage`       | `false`                      | Needs the Dockerfile and linux. Publishes `ghcr.io/<RepoName>` (scratch) and `-debian` on every release, with smoke tests                                                                           |
+| `AddDocsSite`        | `false`                      | A Hugo site on the Hextra theme in `docs/`, published with GitHub Pages                                                                                                                             |
+| `DocsDomain`         | `<ProjectName>.specs.dev`    | Only with the docs site: its base URL. Set the same custom domain in the repository's Pages settings                                                                                                |
+| `AddHomebrewCask`    | `false`                      | The `<name>` and `<name>@rc` casks in `specsnl/homebrew-tap`; needs the `HOMEBREW_TAP_GITHUB_TOKEN` org secret                                                                                      |
+| `RunsCommands`       | `false`                      | `internal/infra`: a `Runner` for the programs the CLI runs, a recording fake in `infratest`, and the `deps` seam in `root.go` with a test harness. depguard keeps `os/exec` inside `internal/infra` |
 
 Pass them with `--arg`, e.g. `--arg ProjectName=herdr-autostop --arg Platforms=linux`, or answer the prompts.
 

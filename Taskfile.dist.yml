@@ -23,7 +23,7 @@ tasks:
       Renders into {{ .RENDER_DIR }}, from this checkout:
 
         default   the project.yml defaults (Dockerfile, linux and darwin)
-        full      every option: published image, docs site, Homebrew cask
+        full      every option: published image, docs site, Homebrew cask, command runner
         minimal   no Dockerfile, linux only
         darwin    darwin only, with the Homebrew cask; PublishImage is set and must drop out
 
@@ -39,7 +39,7 @@ tasks:
           NAME: full
           ARGS: >-
             --arg ProjectName=demo-cli --arg RepoName=specsnl/demo-cli --arg DocsDomain=demo-cli.specs.dev
-            --arg PublishImage=true --arg AddDocsSite=true --arg AddHomebrewCask=true
+            --arg PublishImage=true --arg AddDocsSite=true --arg AddHomebrewCask=true --arg RunsCommands=true
           EXTRA: image:smoke docs:build
       - task: check:one
         vars:
