@@ -19,22 +19,41 @@ func run(t *testing.T, args ...string) (string, string, error) {
 	root := cmd.NewRootCmd()
 	root.SetOut(&stdout)
 	root.SetErr(&stderr)
-	root.SetArgs(args)
+	// Never nil: Cobra reads os.Args for nil, which holds the test binary's flags.
+	root.SetArgs(append([]string{}, args...))
 
 	err := root.Execute()
 
 	return stdout.String(), stderr.String(), err
 }
 
-// Without the flag the root prints its help.
-func TestRoot_BareInvocationPrintsHelp(t *testing.T) {
-	stdout, _, err := run(t)
+// The help is the CLI's surface: a command or flag that appears or goes away
+// shows up in testdata/help.golden. Without arguments the root prints it too.
+func TestRoot_Help(t *testing.T) {
+	for _, args := range [][]string{nil, {"--help"}, {"help"}} {
+		stdout, stderr, err := run(t, args...)
+		if err != nil || stderr != "" {
+			t.Fatalf("%v: %v, stderr %q", args, err, stderr)
+		}
+
+		assertGolden(t, "help", stdout)
+	}
+}
+
+// --debug turns slog on, on stderr; without it slog writes nothing (see the
+// empty stderr the version tests assert).
+func TestRoot_Debug(t *testing.T) {
+	stdout, stderr, err := run(t, "--debug", "version", "--dont-prettify")
 	if err != nil {
-		t.Fatalf("bare invocation: %v", err)
+		t.Fatalf("--debug version: %v", err)
 	}
 
-	if !strings.Contains(stdout, "Usage:") {
-		t.Errorf("stdout = %q, want the help", stdout)
+	if stdout != cmd.Version+"\n" {
+		t.Errorf("stdout = %q, want only the version", stdout)
+	}
+
+	if want := `level=DEBUG msg=running command="[[ .ProjectName ]] version"`; !strings.Contains(stderr, want) {
+		t.Errorf("stderr = %q, want a line with %q", stderr, want)
 	}
 }
 

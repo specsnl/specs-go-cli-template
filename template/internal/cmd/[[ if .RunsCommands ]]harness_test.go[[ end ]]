@@ -35,7 +35,8 @@ func (h *harness) run(args ...string) (string, string, error) {
 	root.SetOut(&stdout)
 	root.SetErr(&stderr)
 	root.SetIn(strings.NewReader(h.stdin))
-	root.SetArgs(args)
+	// Never nil: Cobra reads os.Args for nil, which holds the test binary's flags.
+	root.SetArgs(append([]string{}, args...))
 
 	err := root.Execute()
 
