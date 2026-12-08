@@ -42,6 +42,11 @@ updates:
     commit-message:
       prefix: build
       include: scope
+    groups:
+      go-dependencies:
+        update-types:
+          - minor
+          - patch
 [[- end ]]
 [[- if .UseDockerfile ]]
 
@@ -54,6 +59,22 @@ updates:
     commit-message:
       prefix: build
       include: scope
+[[- if .WithImage ]]
+    # The base of the published -debian image: a minor or patch bump in one
+    # pull request, a major on its own.
+    groups:
+      debian-minor-patch:
+        patterns:
+          - debian
+        update-types:
+          - minor
+          - patch
+      debian-major:
+        patterns:
+          - debian
+        update-types:
+          - major
+[[- end ]]
 [[- end ]]
 
   - package-ecosystem: docker-compose
