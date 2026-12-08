@@ -33,6 +33,7 @@ Run `task --list` for the full set. The ones used most:
 | `task lint:docker` | `hadolint Dockerfile` |
 [[- end ]]
 | `task test` | `go test -race ./...` |
+| `task test:update` | Rewrite the `testdata/*.golden` files from what the tests produce now; read the diff |
 | `task md:check` | markdownlint over every Markdown file |
 | `task md:fix` | Align Markdown tables, then apply autofixable rules |
 | `task build` | Build `./[[ .ProjectName ]]` for this machine |
@@ -89,6 +90,15 @@ Rulesets.
 - **`main` is the only place that calls `os.Exit`, and the only place that prints an error.** Commands return
   errors. The root sets `SilenceUsage` and `SilenceErrors`, so Cobra prints neither a usage block nor its own
   copy of the error.
+- **Exit codes come from `internal/util/exit`.** Any error exits 1. A command that has to exit with another code
+  returns an `*exit.Err`; one with a nil `Err` reports an outcome the command already wrote, and `main` prints
+  nothing for it. Add new codes to `exit.go`, and never renumber one: scripts branch on them.
+- **Ctrl-C cancels `cmd.Context()`.** `main` runs the tree with a context that SIGINT and SIGTERM cancel, tells the
+  user it is stopping, and exits 130 (SIGINT) or 143 (SIGTERM) without printing the command's error. Pass
+  `cmd.Context()` to everything that can block, so a command stops cleanly; a second Ctrl-C kills the process.
+  `context.Cause(cmd.Context())` has a `Signal()` method that says which signal it was.
+- **Diagnostics for whoever debugs [[ .ProjectName ]] go through `log/slog`**, which writes to stderr with `--debug`
+  and nothing without. What a user should read goes to the command's own streams.
 - **Sentinel errors are always wrapped with `%w`**, so `errors.Is` keeps matching through every layer that adds
   context.
 - **Code changes require tests and docs.** Add or update `*_test.go` files covering the changed behaviour, and
@@ -97,11 +107,16 @@ Rulesets.
 - **Tests default to stdlib `testing`.** No test framework dependency. Prefer table-driven tests, and drive
   commands through `cmd.NewRootCmd()` with `SetOut`/`SetErr` pointed at buffers, so a test asserts on exactly
   what reaches each stream.
+- **Output longer than a line is compared with a golden file** in the package's `testdata/`, through
+  `assertGolden` (`internal/cmd/golden_test.go`; copy it to another package that needs it). `task test:update`
+  rewrites the files; the root's help is one, so a new command or flag shows up there.
 [[- if .RunsCommands ]]
 - **Run programs through the `infra.Runner`, never `os/exec` directly.** A command gets its runner from
   `d.runnerFor(cmd)`; the tests in `internal/cmd` build the tree with `newRootCmd(deps{...})` through the harness
   in `harness_test.go`, whose `infratest.Runner` records every call and answers it through `Handle`, so no test
   runs a real program. depguard fails `task lint` on an `os/exec` import outside `internal/infra`.
+- **A cancelled program gets `Grace` (10s) to exit before it is killed.** After Ctrl-C the `ExecRunner` sends it
+  nothing, since the terminal already sent it SIGINT; after anything else it sends SIGTERM.
 - **Anything else a test has to replace goes into `deps`** in `root.go`: the environment, a clock, an HTTP
   client. `NewRootCmd` passes the real ones.
 [[- end ]]
@@ -121,16 +136,18 @@ Rulesets.
 
 ```text
 [[ .ProjectName ]]/
-├── main.go          # cmd.Execute(), the single error print, os.Exit
+├── main.go          # cmd.ExecuteContext() with Ctrl-C, the single error print, os.Exit
 └── internal/
-    [[ if or .UsesConfigFile .RunsCommands ]]├[[ else ]]└[[ end ]]── cmd/         # one file per Cobra command: root, version[[ if .RunsCommands ]]; deps, the test seam, in root.go[[ end ]]
+    ├── cmd/         # one file per Cobra command: root, version[[ if .RunsCommands ]]; deps, the test seam, in root.go[[ end ]]
 [[- if .UsesConfigFile ]]
-    [[ if .RunsCommands ]]├[[ else ]]└[[ end ]]── config/      # finds and decodes [[ .ProjectName ]].yml
+    ├── config/      # finds and decodes [[ .ProjectName ]].yml
 [[- end ]]
 [[- if .RunsCommands ]]
-    └── infra/       # the Runner every program runs through
-        └── infratest/   # the fake Runner for the tests
+    ├── infra/       # the Runner every program runs through
+    │   └── infratest/   # the fake Runner for the tests
 [[- end ]]
+    └── util/
+        └── exit/    # the exit codes, and the error that carries one out of a command
 ```
 
 ## Documentation

@@ -7,6 +7,8 @@ It holds what the specsnl Go CLIs ([specs-cli](https://github.com/specsnl/specs-
 and [tofu-age](https://github.com/specsnl/tofu-age)) have in common:
 
 - a Cobra command tree with `version` and `--version`, the version injected at build time, and tests;
+- Ctrl-C cancelling the running command, exit codes other than 1 through `internal/util/exit`, `--debug` for slog on
+  stderr, and golden-file tests with `task test:update`;
 - every command run through [Task](https://taskfile.dev) in Docker Compose services, with `task checkall` mirroring CI;
 - golangci-lint, with gofmt checked in `task lint` and CI and applied by `task fmt`; goreleaser, markdownlint,
   `.editorconfig`, `AGENTS.md` and `CLAUDE.md`;
@@ -54,7 +56,10 @@ Settings → Rules → Rulesets.
 Pass them with `--arg`, e.g. `--arg ProjectName=herdr-autostop --arg Platforms=linux`, or answer the prompts.
 
 Left out on purpose, because only one or two of the CLIs have them: vhs demo recordings, gh extension assets and
-an integration-test job.
+an integration-test job. Also left out: the `App` struct, the output writer with `--output json` and TTY detection,
+and one package for every sentinel error. They pay off once a CLI has several persistent flags and JSON output, and
+they bring lipgloss with them; until then `NewRootCmd()` with `SetOut`/`SetErr` (and the `deps` seam of
+`RunsCommands`) does the same for the tests.
 
 ## Developing the template
 
