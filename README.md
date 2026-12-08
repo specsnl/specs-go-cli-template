@@ -49,6 +49,7 @@ Settings → Rules → Rulesets.
 | `DocsDomain`         | `<ProjectName>.specs.dev`    | Only with the docs site: its base URL. Set the same custom domain in the repository's Pages settings                                                                                                |
 | `AddHomebrewCask`    | `false`                      | The `<name>` and `<name>@rc` casks in `specsnl/homebrew-tap`; needs the `HOMEBREW_TAP_GITHUB_TOKEN` org secret                                                                                      |
 | `RunsCommands`       | `false`                      | `internal/infra`: a `Runner` for the programs the CLI runs, a recording fake in `infratest`, and the `deps` seam in `root.go` with a test harness. depguard keeps `os/exec` inside `internal/infra` |
+| `UsesConfigFile`     | `false`                      | `internal/config`: a `<ProjectName>.yml` found in the working directory, then in `$XDG_CONFIG_HOME/<ProjectName>`, decoded with `yaml.v3` over the defaults; unknown keys are an error              |
 
 Pass them with `--arg`, e.g. `--arg ProjectName=herdr-autostop --arg Platforms=linux`, or answer the prompts.
 
