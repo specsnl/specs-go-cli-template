@@ -14,8 +14,8 @@ RUN apt-get update \
 
 FROM base AS builder-download
 
-COPY go.mod .
-COPY go.sum .
+# go.sum is optional: `task tidy` creates it in this very stage when it is missing.
+COPY go.mod go.sum* ./
 
 RUN --mount=type=cache,target=/go/pkg/mod \
     go mod download

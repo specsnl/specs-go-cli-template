@@ -18,13 +18,14 @@ tasks:
       - specs template save . "{{ .SPECS_TEMPLATE_NAME }}" --force
 
   check:
-    desc: Render three combinations of the template and run every check in each
+    desc: Render four combinations of the template and run every check in each
     summary: |
       Renders into {{ .RENDER_DIR }}, from this checkout:
 
         default   the project.yml defaults (Dockerfile, linux and darwin)
-        full      every option: published image, docs site, Homebrew cask
+        full      every option: published image, docs site, Homebrew cask, command runner, config file
         minimal   no Dockerfile, linux only
+        darwin    darwin only, with the Homebrew cask; PublishImage is set and must drop out
 
       In each it commits, tags v0.1.0, and runs `task checkall`, `task build` and
       `task release:dry-run`; in full also `task image:smoke` and `task docs:build`.
@@ -38,12 +39,19 @@ tasks:
           NAME: full
           ARGS: >-
             --arg ProjectName=demo-cli --arg RepoName=specsnl/demo-cli --arg DocsDomain=demo-cli.specs.dev
-            --arg PublishImage=true --arg AddDocsSite=true --arg AddHomebrewCask=true
+            --arg PublishImage=true --arg AddDocsSite=true --arg AddHomebrewCask=true --arg RunsCommands=true
+            --arg UsesConfigFile=true
           EXTRA: image:smoke docs:build
       - task: check:one
         vars:
           NAME: minimal
           ARGS: --arg ProjectName=mini --arg RepoName=specsnl/mini --arg UseDockerfile=false --arg Platforms=linux
+      - task: check:one
+        vars:
+          NAME: darwin
+          ARGS: >-
+            --arg ProjectName=mac-tool --arg RepoName=specsnl/mac-tool --arg Platforms=darwin
+            --arg AddHomebrewCask=true --arg PublishImage=true
 
   check:one:
     internal: true

@@ -12,7 +12,13 @@ builds:
       - -X [[ .GoModule ]]/internal/cmd.Version={{ .Version }}
     env:
       - CGO_ENABLED=0
-    goos: [[ if .WithDarwin ]][linux, darwin][[ else ]][linux][[ end ]]
+    goos:
+[[- if .WithLinux ]]
+      - linux
+[[- end ]]
+[[- if .WithDarwin ]]
+      - darwin
+[[- end ]]
     goarch: [amd64, arm64]
 
 archives:
@@ -47,6 +53,10 @@ homebrew_casks:
     homepage: "https://github.com/[[ .RepoName ]]"
     description: "[[ .ProjectDescription | trimSuffix "." ]]"
     directory: Casks
+    # Homebrew runs `[[ .ProjectName ]] completion bash|zsh|fish` at install, and
+    # installs the scripts where each shell looks for them.
+    generate_completions_from_executable:
+      args: [completion]
     hooks:
       post:
         install_steps: |

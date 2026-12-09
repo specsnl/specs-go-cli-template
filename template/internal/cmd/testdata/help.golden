@@ -1,0 +1,17 @@
+[[ .ProjectDescription | trimSuffix "." ]]
+
+Usage:
+  [[ .ProjectName ]] [flags]
+  [[ .ProjectName ]] [command]
+
+Available Commands:
+  completion  Generate the autocompletion script for the specified shell
+  help        Help about any command
+  version     Print the [[ .ProjectName ]] version
+
+Flags:
+      --debug     Write debug diagnostics to stderr
+  -h, --help      help for [[ .ProjectName ]]
+      --version   Print the version and exit (same as: version --dont-prettify)
+
+Use "[[ .ProjectName ]] [command] --help" for more information about a command.
