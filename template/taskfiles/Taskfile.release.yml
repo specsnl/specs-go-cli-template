@@ -15,6 +15,7 @@ tasks:
     summary: |
       Runs goreleaser with --snapshot, which builds the archives and checksums.txt
       from the current tree and skips every publishing step. Needs no token.
+    deps: [":tidy:init"]
     cmds:
       - task: :dc:run:goreleaser
         vars:

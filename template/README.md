@@ -45,6 +45,8 @@ task checkall   # every check CI runs
 task build      # ./[[ .ProjectName ]] for this machine
 ```
 
+The first of these creates `go.sum` with `go mod tidy`; commit it.
+
 ## License
 
 The MIT License (MIT). Please see [License File](LICENSE) for more information.

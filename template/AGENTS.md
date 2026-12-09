@@ -53,6 +53,9 @@ Run `task --list` for the full set. The ones used most:
 Run `task checkall` before pushing; it mirrors CI. Every step reports; none of them writes. `task build` runs
 `task lint` first, but not the tests or the Markdown checks.
 
+A new project ships without `go.sum`. The first task that needs it — `build`, `test`, `lint`, `checkall` and the
+like — runs `go mod tidy` to create it. Commit that `go.sum`: CI runs `go mod tidy -diff` and fails without it.
+
 ## Workflow
 
 - **Always work on a branch off `main`.** Implementing an issue starts with

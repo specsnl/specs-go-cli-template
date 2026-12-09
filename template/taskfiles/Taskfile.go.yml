@@ -13,6 +13,7 @@ tasks:
 
   build:
     desc: Build [[ .ProjectName ]] for this machine
+    deps: [tidy:init]
     cmds:
       - task: lint
 [[- if .UseDockerfile ]]
@@ -39,6 +40,7 @@ tasks:
       Fails, without writing anything, when `go mod tidy` would change go.mod or go.sum.
 
       Run `task tidy` to apply what it reports.
+    deps: [tidy:init]
     cmds:
       - task: dc:run:go-builder
         vars:
@@ -51,8 +53,20 @@ tasks:
         vars:
           SUB_CMD: "go mod tidy"
 
+  tidy:init:
+    desc: Create go.sum with go mod tidy when it is missing
+    summary: |
+      A new project starts with go.mod alone; commit the go.sum this creates.
+    internal: true
+    run: once
+    status:
+      - test -f go.sum
+    cmds:
+      - task: tidy
+
   test:
     desc: Run the Go tests
+    deps: [tidy:init]
     cmds:
       - task: dc:run:go-builder
         vars:

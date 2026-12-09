@@ -33,7 +33,8 @@ tasks:
       The full local check sequence: tidy:check, lint, test, release:check, md:check.
 [[- end ]]
 
-      Every step reports; none of them writes. Run this before opening a pull request.
+      Every step reports; none of them writes, except that a missing go.sum is
+      created first. Run this before opening a pull request.
     cmds:
       - task: tidy:check
       - task: lint

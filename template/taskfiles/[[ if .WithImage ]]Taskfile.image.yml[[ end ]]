@@ -19,6 +19,7 @@ tasks:
 
       Host platform only: --load writes into the docker image store, which holds
       one platform per tag.
+    deps: [":tidy:init"]
     cmds:
       - task: build:one
         vars: { TARGET: binary, TAG: dev }
