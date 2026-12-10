@@ -83,6 +83,12 @@ tasks:
       - specs template use "{{ .SPECS_TEMPLATE_TEST_NAME }}" "../{{ .SPECS_TEMPLATE_TEST_NAME }}" --use-defaults --yes --arg RepoName=specsnl/{{ .SPECS_TEMPLATE_TEST_NAME }} {{ .CLI_ARGS }}
       - git -C "../{{ .SPECS_TEMPLATE_TEST_NAME }}" commit -m "Initial commit"
       - git -C "../{{ .SPECS_TEMPLATE_TEST_NAME }}" remote add origin git@github.com:specsnl/{{ .SPECS_TEMPLATE_TEST_NAME }}.git
+      - git -C "../{{ .SPECS_TEMPLATE_TEST_NAME }}" fetch
+      - git -C "../{{ .SPECS_TEMPLATE_TEST_NAME }}" branch --set-upstream-to=origin/main main
+      - cmd: zed "../{{ .SPECS_TEMPLATE_TEST_NAME }}"
+        if: command -v zed
+      - cmd: code "../{{ .SPECS_TEMPLATE_TEST_NAME }}"
+        if: '! command -v zed && command -v code'
 
   test:interactive:
     desc: Render the template into ../{{ .SPECS_TEMPLATE_TEST_NAME }}, answering the prompts
