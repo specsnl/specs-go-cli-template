@@ -42,7 +42,7 @@ jobs:
         uses: golangci/golangci-lint-action@v9
         with:
           # Keep in step with the golangci-lint image in compose.yml.
-          version: v2.15
+          version: v2.16
 
       - name: Test
         run: go test -race -count=1 ./...
