@@ -2,7 +2,7 @@
 # check=error=true
 
 # Latest version: https://hub.docker.com/_/golang/tags
-FROM --platform=$BUILDPLATFORM golang:1.27.4-trixie AS base
+FROM --platform=$BUILDPLATFORM golang:1.27.5-trixie AS base
 
 WORKDIR /src
 
@@ -45,7 +45,7 @@ FROM bats/bats:1.14.0 AS bats
 ARG TARGETARCH
 
 # Latest version: https://download.docker.com/linux/static/stable/
-ARG DOCKER_VERSION=29.8.0
+ARG DOCKER_VERSION=29.10.1
 # Latest version: https://github.com/bats-core/bats-support/releases/latest
 ARG BATS_SUPPORT_VERSION=0.3.0
 # Latest version: https://github.com/bats-core/bats-assert/releases/latest

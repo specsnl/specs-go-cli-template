@@ -130,7 +130,7 @@ Rulesets.
 - **`Version` stays at `internal/cmd.Version`.** [[ if .UseDockerfile ]]The Dockerfile[[ else ]]`task build`[[ end ]] and `.goreleaser.yml` inject it by that path with
   `-ldflags -X`, and a test asserts that they still do.
 - **Keep paired versions in step:** the golangci-lint image in `compose.yml` and `version` in `ci.yml`[[ if .AddDocsSite ]], and the
-  `hugomods/hugo` tag in `compose.yml` and `hugo-version` in `docs.yml`[[ end ]].
+  `ghcr.io/gohugoio/hugo` tag in `compose.yml` and `hugo-version` in `docs.yml`[[ end ]].
 
 ## Package layout
 

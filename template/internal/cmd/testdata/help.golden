@@ -10,8 +10,8 @@ Available Commands:
   version     Print the [[ .ProjectName ]] version
 
 Flags:
-      --debug     Write debug diagnostics to stderr
-  -h, --help      help for [[ .ProjectName ]]
-      --version   Print the version and exit (same as: version --dont-prettify)
+      --debug[=true|false]     Write debug diagnostics to stderr
+  -h, --help[=true|false]      help for [[ .ProjectName ]]
+      --version[=true|false]   Print the version and exit (same as: version --dont-prettify)
 
 Use "[[ .ProjectName ]] [command] --help" for more information about a command.

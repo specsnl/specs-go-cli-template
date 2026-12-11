@@ -19,7 +19,7 @@ concurrency:
 jobs:
   changes:
     name: Changes Filter
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     outputs:
       docs: ${{ steps.filter.outputs.docs }}
     steps:
@@ -36,7 +36,7 @@ jobs:
 
   build:
     name: Build
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: changes
     if: ${{ github.event_name == 'workflow_dispatch' || needs.changes.outputs.docs == 'true' }}
     steps:
@@ -49,9 +49,8 @@ jobs:
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3
         with:
-          # Keep in step with the hugomods/hugo tag in compose.yml.
-          hugo-version: 0.165.0
-          extended: true
+          # Keep in step with the ghcr.io/gohugoio/hugo tag in compose.yml.
+          hugo-version: 0.172.0
 
       - name: Cache Hugo modules
         uses: actions/cache@v6
@@ -75,7 +74,7 @@ jobs:
 
   deploy:
     name: Deploy
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: build
     environment:
       name: github-pages
