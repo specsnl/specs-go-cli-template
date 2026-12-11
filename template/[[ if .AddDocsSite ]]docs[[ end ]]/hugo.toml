@@ -4,7 +4,9 @@ title = "[[ .ProjectName ]]"
 
 enableRobotsTXT = true
 enableGitInfo = true
-cleanDestinationDir = true
+
+[build.cleanDestinationDir]
+  enable = true
 
 [module]
   [[`[[module.imports]]`]]

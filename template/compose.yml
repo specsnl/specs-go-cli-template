@@ -16,6 +16,9 @@ services:
         mkdir -p /cache/go-build
         mkdir -p /cache/go-mod
         mkdir -p /cache/golangci-lint
+[[- if .AddDocsSite ]]
+        mkdir -p /cache/hugo
+[[- end ]]
         mkdir -p /cache/npm
         chown -R ${FIXUID:-1000}:${FIXGID:-1000} /cache
 
@@ -117,13 +120,14 @@ services:
   hugo:
     profiles: ["docs"]
     user: ${FIXUID:-1000}:${FIXGID:-1000}
-    # Latest version: https://hub.docker.com/r/hugomods/hugo/tags
+    # Latest version: https://github.com/gohugoio/hugo/pkgs/container/hugo
     # Keep in step with hugo-version in .github/workflows/docs.yml.
-    image: hugomods/hugo:debian-go-git-non-root-0.165.0
+    image: ghcr.io/gohugoio/hugo:v0.172.0
     working_dir: /src/docs
     environment:
       GOCACHE: /cache/go-build
       GOMODCACHE: /cache/go-mod
+      HUGO_CACHEDIR: /cache/hugo
     volumes:
       - .:/src
       - cache:/cache
