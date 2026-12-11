@@ -12,6 +12,7 @@ services:
       - sh
       - -c
       - |
+        mkdir -p /cache/go
         mkdir -p /cache/go-build
         mkdir -p /cache/go-mod
         mkdir -p /cache/golangci-lint
@@ -34,6 +35,7 @@ services:
     environment:
       GOCACHE: /cache/go-build
       GOMODCACHE: /cache/go-mod
+      GOPATH: /cache/go
     volumes:
       - .:/src
       - cache:/cache
