@@ -26,6 +26,27 @@ archives:
     # No version in the name: a download URL is built from the version and the
     # architecture alone, and the version is already in the URL's path.
     name_template: "[[ .ProjectName ]]_{{ .Os }}_{{ .Arch }}"
+[[- if .WithSigning ]]
+
+# Homebrew quarantines what a cask downloads, and Gatekeeper then runs only a
+# binary signed with a Developer ID and notarized by Apple. A release signs
+# with the Developer ID in the MACOS_* secrets and fails without them, so an
+# unsigned binary never ships; a snapshot builds unsigned.
+notarize:
+  macos:
+    - enabled: "{{ not .IsSnapshot }}"
+      ids:
+        - [[ .ProjectName ]]
+      sign:
+        certificate: "{{ .Env.MACOS_SIGN_P12 }}"
+        password: "{{ .Env.MACOS_SIGN_PASSWORD }}"
+      notarize:
+        issuer_id: "{{ .Env.MACOS_NOTARY_ISSUER_ID }}"
+        key_id: "{{ .Env.MACOS_NOTARY_KEY_ID }}"
+        key: "{{ .Env.MACOS_NOTARY_KEY }}"
+        wait: true
+        timeout: 20m
+[[- end ]]
 
 checksum:
   name_template: "checksums.txt"
@@ -57,12 +78,14 @@ homebrew_casks:
     # installs the scripts where each shell looks for them.
     generate_completions_from_executable:
       args: [completion]
+[[- if not .WithSigning ]]
     hooks:
-      post:
+      pre:
         install_steps: |
           on_macos do
             run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/[[ .ProjectName ]]"]
           end
+[[- end ]]
 
   # The stable channel: the same cask under the plain name, skipped whenever the
   # tag is a prerelease, so `brew install specsnl/tap/[[ .ProjectName ]]` never

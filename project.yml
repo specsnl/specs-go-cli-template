@@ -22,6 +22,9 @@ AddDocsSite: false
 DocsDomain: "[[ .ProjectName ]].specs.dev"
 # The `<name>` and `<name>@rc` casks in specsnl/homebrew-tap.
 AddHomebrewCask: false
+# Sign the darwin binaries with the specsnl Developer ID and notarize them, so
+# Gatekeeper runs them; needs darwin and five organisation secrets.
+SignMacBinaries: false
 # A Runner for the programs the CLI runs, a recording fake for the tests, and the
 # deps seam in root.go that hands it to the commands.
 RunsCommands: false
@@ -51,6 +54,8 @@ computed:
     [[ if ne .Platforms "linux" ]]true[[ end ]]
   WithImage: >-
     [[ if and .UseDockerfile .PublishImage .WithLinux ]]true[[ end ]]
+  WithSigning: >-
+    [[ if and .SignMacBinaries .WithDarwin ]]true[[ end ]]
 
 hooks:
   post-use:
