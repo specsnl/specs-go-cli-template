@@ -71,7 +71,7 @@ like — runs `go mod tidy` to create it. Commit that `go.sum`: CI runs `go mod 
 
 Push a `v`-prefixed tag (`v1.2.0`, or `v1.2.0-rc.1` for a release candidate). The `Release` workflow then:
 
-- runs goreleaser, which [[ if .WithSigning ]]signs the darwin binaries with the specsnl Developer ID, has Apple
+- runs goreleaser, which [[ if .WithSigning ]]signs the darwin binaries with the organisation's Developer ID, has Apple
   notarize them, and [[ end ]]publishes the archives and `checksums.txt` to a GitHub release;
 [[- if .AddHomebrewCask ]]
 - updates the `[[ .ProjectName ]]@rc` cask in `specsnl/homebrew-tap` on every tag, and the `[[ .ProjectName ]]` cask on
