@@ -39,7 +39,8 @@ tasks:
           NAME: full
           ARGS: >-
             --arg ProjectName=demo-cli --arg RepoName=specsnl/demo-cli --arg DocsDomain=demo-cli.specs.dev
-            --arg PublishImage=true --arg AddDocsSite=true --arg AddHomebrewCask=true --arg RunsCommands=true
+            --arg PublishImage=true --arg AddDocsSite=true --arg AddHomebrewCask=true --arg SignMacBinaries=true
+            --arg RunsCommands=true
             --arg UsesConfigFile=true
           EXTRA: image:smoke docs:build
       - task: check:one
@@ -51,7 +52,7 @@ tasks:
           NAME: darwin
           ARGS: >-
             --arg ProjectName=mac-tool --arg RepoName=specsnl/mac-tool --arg Platforms=darwin
-            --arg AddHomebrewCask=true --arg PublishImage=true
+            --arg AddHomebrewCask=true --arg SignMacBinaries=true --arg PublishImage=true
 
   check:one:
     internal: true

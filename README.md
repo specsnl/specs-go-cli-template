@@ -50,6 +50,7 @@ Settings → Rules → Rulesets.
 | `AddDocsSite`        | `false`                      | A Hugo site on the Hextra theme in `docs/`, published with GitHub Pages                                                                                                                             |
 | `DocsDomain`         | `<ProjectName>.specs.dev`    | Only with the docs site: its base URL. Set the same custom domain in the repository's Pages settings                                                                                                |
 | `AddHomebrewCask`    | `false`                      | The `<name>` and `<name>@rc` casks in `specsnl/homebrew-tap`, which install the shell completions; needs the `HOMEBREW_TAP_GITHUB_TOKEN` org secret                                                 |
+| `SignMacBinaries`    | `false`                      | Needs darwin. Signs the darwin binaries with the specsnl Developer ID and has Apple notarize them, so Gatekeeper runs them; needs the five `MACOS_*` org secrets                                    |
 | `RunsCommands`       | `false`                      | `internal/infra`: a `Runner` for the programs the CLI runs, a recording fake in `infratest`, and the `deps` seam in `root.go` with a test harness. depguard keeps `os/exec` inside `internal/infra` |
 | `UsesConfigFile`     | `false`                      | `internal/config`: a `<ProjectName>.yml` found in the working directory, then in `$XDG_CONFIG_HOME/<ProjectName>`, decoded with `yaml.v3` over the defaults; unknown keys are an error              |
 
