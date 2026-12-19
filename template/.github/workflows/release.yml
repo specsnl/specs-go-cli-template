@@ -52,7 +52,7 @@ jobs:
           HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
 [[- end ]]
 [[- if .WithSigning ]]
-          # The specsnl Developer ID (.p12) and the App Store Connect API key
+          # The Developer ID certificate (.p12) and the App Store Connect API key
           # (.p8), both base64, sign and notarize the darwin binaries.
           MACOS_SIGN_P12: ${{ secrets.MACOS_SIGN_P12 }}
           MACOS_SIGN_PASSWORD: ${{ secrets.MACOS_SIGN_PASSWORD }}
