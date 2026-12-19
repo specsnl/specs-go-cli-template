@@ -19,8 +19,6 @@ Or with Homebrew:
 brew install specsnl/tap/[[ .ProjectName ]]
 ```
 
-`specsnl/tap/[[ .ProjectName ]]@rc` tracks the newest tag, release candidates included.
-
 The cask installs the bash, zsh and fish completions. If your shell doesn't pick them up, see
 [Homebrew's shell completion guide](https://docs.brew.sh/Shell-Completion). Without Homebrew, see
 `[[ .ProjectName ]] completion --help`.
@@ -32,6 +30,19 @@ Or as a container image, `[[ .Image ]]:<version>` (scratch) or `[[ .Image ]]:<ve
 ```bash
 docker run --rm [[ .Image ]] version
 ```
+[[- end ]]
+[[- if .AddHomebrewCask ]]
+
+### Release candidates
+
+The `@rc` cask follows every tag, release candidates (`v1.2.0-rc.1`) included:
+
+```bash
+brew install specsnl/tap/[[ .ProjectName ]]@rc
+```
+
+`brew upgrade specsnl/tap/[[ .ProjectName ]]@rc` moves to the newest tag. Both casks install `[[ .ProjectName ]]`, so
+install one at a time: to switch, `brew uninstall` the one you have first.
 [[- end ]]
 
 ## Usage
