@@ -23,7 +23,7 @@ Run `task --list` for the full set. The ones used most:
 
 | Command | What it does |
 |---|---|
-| `task checkall` | Every check CI runs: `tidy:check`, `lint`,[[ if .UseDockerfile ]] `lint:docker`,[[ end ]] `test`, `release:check`, `md:check` |
+| `task checkall` | Every check CI runs[[ if .WithDarwin ]] on Linux[[ end ]]: `tidy:check`, `lint`,[[ if .UseDockerfile ]] `lint:docker`,[[ end ]] `test`, `release:check`, `md:check` |
 | `task tidy:check` | `go mod tidy -diff` — fails if `go.mod`/`go.sum` are untidy |
 | `task tidy` | `go mod tidy` |
 | `task lint` | `golangci-lint run` — the linters, and gofmt for unformatted files |
@@ -51,8 +51,13 @@ Run `task --list` for the full set. The ones used most:
 [[- end ]]
 | `task dc:shell` | Shell into the `go-builder` service |
 
+[[ if .WithDarwin -]]
+Run `task checkall` before pushing; it mirrors CI, apart from the Go tests on macOS, which only CI runs. Every step
+reports; none of them writes. `task build` runs `task lint` first, but not the tests or the Markdown checks.
+[[- else -]]
 Run `task checkall` before pushing; it mirrors CI. Every step reports; none of them writes. `task build` runs
 `task lint` first, but not the tests or the Markdown checks.
+[[- end ]]
 
 A new project ships without `go.sum`. The first task that needs it — `build`, `test`, `lint`, `checkall` and the
 like — runs `go mod tidy` to create it. Commit that `go.sum`: CI runs `go mod tidy -diff` and fails without it.

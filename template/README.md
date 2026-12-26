@@ -68,7 +68,7 @@ greeting: Hello
 Every command runs through [Task](https://taskfile.dev) and Docker; see [AGENTS.md](AGENTS.md).
 
 ```bash
-task checkall   # every check CI runs
+task checkall   # every check CI runs[[ if .WithDarwin ]] on Linux[[ end ]]
 task build      # ./[[ .ProjectName ]] for this machine
 ```
 
