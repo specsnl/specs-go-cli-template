@@ -144,8 +144,10 @@ Rulesets.
 [[- end ]]
 - **`Version` stays at `internal/cmd.Version`.** [[ if .UseDockerfile ]]The Dockerfile[[ else ]]`task build`[[ end ]] and `.goreleaser.yml` inject it by that path with
   `-ldflags -X`, and a test asserts that they still do.
-- **Keep paired versions in step:** the golangci-lint image in `compose.yml` and `version` in `ci.yml`[[ if .AddDocsSite ]], and the
-  `ghcr.io/gohugoio/hugo` tag in `compose.yml` and `hugo-version` in `docs.yml`[[ end ]].
+- **Keep paired versions in step:** the golangci-lint image in `compose.yml` and `version` in `ci.yml`.
+[[- if .AddDocsSite ]] Raise
+  Hugo only in `compose.yml`: `docs.yml` reads its version from the `ghcr.io/gohugoio/hugo` tag.
+[[- end ]]
 
 ## Package layout
 
@@ -171,5 +173,5 @@ Rulesets.
 |---|---|
 | [docs/design.md](./docs/design.md) | The design: goals, decisions, CLI, package structure |
 [[- if .AddDocsSite ]]
-| `docs/content/` | The Hugo site on the Hextra theme, published at <https://[[ .DocsDomain ]]/> by the `Deploy Documentation` workflow on pushes to `main` that touch `docs/` |
+| `docs/content/` | The Hugo site on the Hextra theme, published at <https://[[ .DocsDomain ]]/> by the `Deploy Documentation` workflow on pushes to `main` that touch `docs/` or `compose.yml` |
 [[- end ]]
