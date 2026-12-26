@@ -24,7 +24,8 @@ tasks:
     cmds:
       - task: compose
         vars:
-          SUB_CMD: run --rm volume-init
+          # Without --interactive=false, it would read the stdin meant for the task that follows.
+          SUB_CMD: run --rm --interactive=false volume-init
           # Without this, `task test -- -run X` would hand -run X to busybox too.
           CLI_ARGS: ""
 [[- if .UseDockerfile ]]
@@ -63,5 +64,5 @@ tasks:
       - task: volume:init
       - task: compose
         vars:
-          SUB_CMD: "run --tty --rm go-builder /bin/bash"
+          SUB_CMD: "run $(test -t 0 && echo --tty) --rm go-builder /bin/bash"
           CLI_ARGS: "{{.CLI_ARGS}}"
