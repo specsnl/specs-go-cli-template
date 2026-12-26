@@ -101,7 +101,9 @@ func (w *cancelOnWrite) Write(p []byte) (int, error) {
 func (w *cancelOnWrite) String() string { return w.buf.String() }
 
 func TestExecRunner_CancelStopsGently(t *testing.T) {
-	const script = `trap 'echo stopped; exit 0' TERM INT; echo ready; while :; do sleep 0.1; done`
+	// Only builtins, so the trap runs at once: a shell runs it after a
+	// foreground program, and macOS's can miss a signal just before a wait.
+	const script = `trap 'echo stopped; exit 0' TERM INT; echo ready; while :; do :; done`
 
 	for _, tc := range []struct {
 		name  string
