@@ -12,7 +12,8 @@ and [tofu-age](https://github.com/specsnl/tofu-age)) have in common:
 - every command run through [Task](https://taskfile.dev) in Docker Compose services, with `task checkall` mirroring CI;
 - golangci-lint, with gofmt checked in `task lint` and CI and applied by `task fmt`; goreleaser, markdownlint,
   `.editorconfig`, `AGENTS.md` and `CLAUDE.md`;
-- the `CI`, `Markdown` and `Release` workflows, Dependabot, and rulesets for `main` and `v*` tags.
+- the `CI`, `Markdown` and `Release` workflows, Dependabot, and rulesets for `main` and `v*` tags. With darwin in
+  `Platforms`, CI also runs the Go tests on macOS, and the ruleset for `main` requires them.
 
 ## Install/Usage instructions
 

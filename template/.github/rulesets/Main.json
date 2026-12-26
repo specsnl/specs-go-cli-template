@@ -47,6 +47,12 @@
             "context": "Unit tests",
             "integration_id": 15368
           },
+[[- if .WithDarwin ]]
+          {
+            "context": "Unit tests (macOS)",
+            "integration_id": 15368
+          },
+[[- end ]]
 [[- if .UseDockerfile ]]
           {
             "context": "Dockerfile lint",
