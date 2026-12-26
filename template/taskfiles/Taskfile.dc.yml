@@ -63,5 +63,5 @@ tasks:
       - task: volume:init
       - task: compose
         vars:
-          SUB_CMD: "run --tty --rm go-builder /bin/bash"
+          SUB_CMD: "run $(test -t 0 && echo --tty) --rm go-builder /bin/bash"
           CLI_ARGS: "{{.CLI_ARGS}}"
