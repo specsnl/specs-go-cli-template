@@ -48,11 +48,17 @@ jobs:
           GOOS=darwin go build -o /dev/null .
 [[- end ]]
 
+      - name: Read the goreleaser version from compose.yml
+        id: goreleaser
+        run: |
+          image=$(yq --exit-status '.services.goreleaser.image' compose.yml)
+          echo "version=${image##*:}" >> "$GITHUB_OUTPUT"
+
       - name: Check the goreleaser config
         uses: goreleaser/goreleaser-action@v7
         with:
           distribution: goreleaser
-          version: '~> v2'
+          version: ${{ steps.goreleaser.outputs.version }}
           args: check
 [[- if .WithDarwin ]]
 
