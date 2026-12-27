@@ -2,6 +2,7 @@
 version: "3"
 
 includes:
+  actions: ./taskfiles/Taskfile.actions.yml
   dc: ./taskfiles/Taskfile.dc.yml
 [[- if .AddDocsSite ]]
   docs: ./taskfiles/Taskfile.docs.yml

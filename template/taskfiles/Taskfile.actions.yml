@@ -1,0 +1,21 @@
+# https://taskfile.dev
+version: "3"
+
+tasks:
+
+  lock:
+    desc: Write .github/workflows/actions.lock, the commit of every action the workflows use
+    summary: |
+      Run this after changing a `uses:` in a workflow, and commit the lockfile with it.
+
+      It runs on the host, not in Docker, because it needs your GitHub login. Pass
+      flags of `gh actions-lock` after --, e.g. `task actions:lock -- --verify`.
+    preconditions:
+      - sh: command -v gh
+        msg: "gh, the GitHub CLI, is missing. Install it: https://cli.github.com"
+      - sh: gh auth token
+        msg: "gh is not logged in. Run: gh auth login"
+      - sh: gh actions-lock --version
+        msg: "The actions-lock extension of gh is missing. Run: gh extension install github/gh-actions-lock"
+    cmds:
+      - gh actions-lock --no-interactive {{ .CLI_ARGS }}

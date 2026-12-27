@@ -28,8 +28,9 @@ tasks:
         darwin    darwin only, with the Homebrew cask; PublishImage is set and must drop out
 
       In each it commits, tags v0.1.0, and runs `task checkall`, `task build` and
-      `task release:dry-run`; in full also `task image:smoke` and `task docs:build`.
-      Every render runs its own post-use hooks, so this needs Docker and the specs CLI.
+      `task release:dry-run`, and verifies actions.lock; in full also `task image:smoke`
+      and `task docs:build`. Every render runs its own post-use hooks, so this needs
+      Docker, the specs CLI, and a logged-in gh with the actions-lock extension.
     cmds:
       - task: check:one
         vars:
@@ -67,6 +68,7 @@ tasks:
       - git -C "{{ .DIR }}" tag v0.1.0
       - for: [checkall, build, release:dry-run]
         cmd: cd "{{ .DIR }}" && task {{ .ITEM }}
+      - cd "{{ .DIR }}" && task actions:lock -- --verify
       - for: { var: EXTRA }
         cmd: cd "{{ .DIR }}" && task {{ .ITEM }}
     requires:

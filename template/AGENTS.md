@@ -23,7 +23,7 @@ Run `task --list` for the full set. The ones used most:
 
 | Command | What it does |
 |---|---|
-| `task checkall` | Every check CI runs[[ if .WithDarwin ]] on Linux[[ end ]]: `tidy:check`, `lint`,[[ if .UseDockerfile ]] `lint:docker`,[[ end ]] `test`, `release:check`, `md:check` |
+| `task checkall` | The checks of CI[[ if .WithDarwin ]] on Linux[[ end ]]: `tidy:check`, `lint`,[[ if .UseDockerfile ]] `lint:docker`,[[ end ]] `test`, `release:check`, `md:check` |
 | `task tidy:check` | `go mod tidy -diff` — fails if `go.mod`/`go.sum` are untidy |
 | `task tidy` | `go mod tidy` |
 | `task lint` | `golangci-lint run` — the linters, and gofmt for unformatted files |
@@ -37,6 +37,7 @@ Run `task --list` for the full set. The ones used most:
 | `task md:check` | markdownlint over every Markdown file |
 | `task md:fix` | Align Markdown tables, then apply autofixable rules |
 | `task build` | Build `./[[ .ProjectName ]]` for this machine |
+| `task actions:lock` | Write `.github/workflows/actions.lock`; runs on the host, with your `gh` login |
 | `task release:check` | Validate `.goreleaser.yml` |
 | `task release:dry-run` | Build a snapshot release — the archives and `checksums.txt` — into `dist/` |
 [[- if .WithImage ]]
@@ -52,11 +53,12 @@ Run `task --list` for the full set. The ones used most:
 | `task dc:shell` | Shell into the `go-builder` service |
 
 [[ if .WithDarwin -]]
-Run `task checkall` before pushing; it mirrors CI, apart from the Go tests on macOS, which only CI runs. Every step
-reports; none of them writes. `task build` runs `task lint` first, but not the tests or the Markdown checks.
+Run `task checkall` before pushing; it mirrors CI, apart from the Go tests on macOS and the check of `actions.lock`,
+which only CI runs. Every step reports; none of them writes. `task build` runs `task lint` first, but not the tests or
+the Markdown checks.
 [[- else -]]
-Run `task checkall` before pushing; it mirrors CI. Every step reports; none of them writes. `task build` runs
-`task lint` first, but not the tests or the Markdown checks.
+Run `task checkall` before pushing; it mirrors CI, apart from the check of `actions.lock`, which only CI runs. Every
+step reports; none of them writes. `task build` runs `task lint` first, but not the tests or the Markdown checks.
 [[- end ]]
 
 A new project ships without `go.sum`. The first task that needs it — `build`, `test`, `lint`, `checkall` and the
@@ -147,11 +149,12 @@ Rulesets.
 - **Keep paired versions in step:** the golangci-lint image in `compose.yml` and `version` in `ci.yml`. Raise
   goreleaser[[ if .AddDocsSite ]] and Hugo[[ end ]] only in `compose.yml`: `ci.yml` and `release.yml` read the goreleaser version from
   its image tag[[ if .AddDocsSite ]], and `docs.yml` the Hugo version[[ end ]].
-- **The actions in `release.yml` are pinned by commit hash**, with the version in a comment behind it, because a tag can
-  be moved and that job [[ if .WithSigning ]]holds the signing secrets[[ else ]]publishes the release[[ end ]]. Dependabot updates both, and a test fails on an action
-  pinned by tag. The job doesn't use the Go cache, which CI writes with actions pinned by tag.
-[[- if .WithImage ]] The reusable
-  workflows of `specsnl/github-actions` are our own, and stay pinned by tag.
+- **The workflows name full versions of actions, and `.github/workflows/actions.lock` holds their commits**, which are
+  what GitHub runs. After changing a `uses:`, run `task actions:lock` and commit the lockfile with it: a workflow that
+  doesn't match the lockfile doesn't start, and the `Actions lockfile` job fails. Dependabot updates both, in one pull
+  request for all actions.
+[[- if .WithImage ]]
+  A lockfile doesn't cover reusable workflows: those of `specsnl/github-actions` stay pinned by tag.
 [[- end ]]
 
 ## Package layout
