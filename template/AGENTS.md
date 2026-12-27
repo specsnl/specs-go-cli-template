@@ -144,9 +144,14 @@ Rulesets.
 [[- end ]]
 - **`Version` stays at `internal/cmd.Version`.** [[ if .UseDockerfile ]]The Dockerfile[[ else ]]`task build`[[ end ]] and `.goreleaser.yml` inject it by that path with
   `-ldflags -X`, and a test asserts that they still do.
-- **Keep paired versions in step:** the golangci-lint image in `compose.yml` and `version` in `ci.yml`.
-[[- if .AddDocsSite ]] Raise
-  Hugo only in `compose.yml`: `docs.yml` reads its version from the `ghcr.io/gohugoio/hugo` tag.
+- **Keep paired versions in step:** the golangci-lint image in `compose.yml` and `version` in `ci.yml`. Raise
+  goreleaser[[ if .AddDocsSite ]] and Hugo[[ end ]] only in `compose.yml`: `ci.yml` and `release.yml` read the goreleaser version from
+  its image tag[[ if .AddDocsSite ]], and `docs.yml` the Hugo version[[ end ]].
+- **The actions in `release.yml` are pinned by commit hash**, with the version in a comment behind it, because a tag can
+  be moved and that job [[ if .WithSigning ]]holds the signing secrets[[ else ]]publishes the release[[ end ]]. Dependabot updates both, and a test fails on an action
+  pinned by tag. The job doesn't use the Go cache, which CI writes with actions pinned by tag.
+[[- if .WithImage ]] The reusable
+  workflows of `specsnl/github-actions` are our own, and stay pinned by tag.
 [[- end ]]
 
 ## Package layout
