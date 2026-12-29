@@ -147,10 +147,25 @@ jobs:
           raw-tag: ci-${{ matrix.target }}
           build-args: [[ .VersionArg ]]=ci-${{ github.sha }}
 
+      - name: Read the bats versions from the Dockerfile
+        id: bats-versions
+        run: |
+          bats=$(grep -oP '^FROM bats/bats:\K\S+' Dockerfile)
+          support=$(grep -oP '^ARG BATS_SUPPORT_VERSION=\K\S+' Dockerfile)
+          assert=$(grep -oP '^ARG BATS_ASSERT_VERSION=\K\S+' Dockerfile)
+          {
+            echo "bats=$bats"
+            echo "support=$support"
+            echo "assert=$assert"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Set up bats
         id: bats
         uses: bats-core/bats-action@4.1.0
         with:
+          bats-version: ${{ steps.bats-versions.outputs.bats }}
+          support-version: ${{ steps.bats-versions.outputs.support }}
+          assert-version: ${{ steps.bats-versions.outputs.assert }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Smoke test
