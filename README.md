@@ -12,7 +12,7 @@ and [tofu-age](https://github.com/specsnl/tofu-age)) have in common:
 - every command run through [Task](https://taskfile.dev) in Docker Compose services, with `task checkall` mirroring CI;
 - golangci-lint, with gofmt checked in `task lint` and CI and applied by `task fmt`; goreleaser, markdownlint,
   `.editorconfig`, `AGENTS.md` and `CLAUDE.md`;
-- the `CI`, `Markdown` and `Release` workflows, Dependabot, and rulesets for `main` and `v*` tags. With darwin in
+- the `CI`, `Markdown` and `Release` workflows with a lockfile for their actions, Dependabot, and rulesets for `main` and `v*` tags. With darwin in
   `Platforms`, CI also runs the Go tests on macOS, and the ruleset for `main` requires them.
 
 ## Install/Usage instructions
@@ -21,6 +21,10 @@ and [tofu-age](https://github.com/specsnl/tofu-age)) have in common:
 
 - [Specs CLI](https://github.com/specsnl/specs-cli)
 - [Task](https://taskfile.dev) and Docker, for the post-use hook that aligns the Markdown tables
+- [gh](https://cli.github.com), logged in, with the [actions-lock](https://github.com/github/gh-actions-lock) extension
+  (`gh extension install github/gh-actions-lock`), for the post-use hook that writes `.github/workflows/actions.lock`.
+  Without them the hook only warns; run `task actions:lock` in the project later, because its CI fails without the
+  lockfile
 
 Download the template and store it locally:
 
@@ -80,8 +84,9 @@ task update  # save this checkout as the local specs-go-cli-template template
 ```
 
 `task check` renders the defaults, every option, the minimal combination (no Dockerfile, linux only) and a darwin-only
-one with the cask. In each it runs `task checkall`, `task build` and `task release:dry-run`, and in the full one also
-`task image:smoke` and `task docs:build`.
+one with the cask. In each it runs `task checkall`, `task build` and `task release:dry-run`, and verifies the lockfile
+of the actions, which needs `gh` and its extension; in the full one it also runs `task image:smoke` and
+`task docs:build`.
 
 [specs-go-cli-template-test](https://github.com/specsnl/specs-go-cli-template-test) is where a render runs on
 GitHub: `task test -- --arg PublishImage=true`, then `git push --force origin main` in the render.

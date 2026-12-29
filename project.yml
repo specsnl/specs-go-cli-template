@@ -62,4 +62,8 @@ hooks:
     - git init --initial-branch=main
     # Rendered tables are only as aligned as the values in them.
     - task md:fix
+    # A failing hook skips the ones after it, so a missing gh, login or network only warns.
+    - >-
+      task actions:lock || echo "Warning: this project has no actions.lock yet, and its CI fails without one.
+      Solve the error above, run 'task actions:lock' and commit .github/workflows/actions.lock." >&2
     - git add .
