@@ -20,6 +20,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
+      - name: Check that go.mod and the golang image name the same Go version
+        run: |
+          gomod=$(grep -oP '^go \K\S+' go.mod)
+          image=$(grep -oP 'golang:\K[\d.]+' [[ if .UseDockerfile ]]Dockerfile[[ else ]]compose.yml[[ end ]])
+          if [ "$gomod" != "$image" ]; then
+            echo "::error::go.mod has Go $gomod, the golang image in [[ if .UseDockerfile ]]Dockerfile[[ else ]]compose.yml[[ end ]] has $image"
+            exit 1
+          fi
+
       - name: Set up Go
         uses: actions/setup-go@v7.1.0
         with:
@@ -28,11 +37,18 @@ jobs:
       - name: Check go.mod is tidy
         run: go mod tidy -diff
 
+      # The tag without its -alpine suffix.
+      - name: Read the golangci-lint version from compose.yml
+        id: golangci-lint
+        run: |
+          image=$(yq --exit-status '.services.golangci-lint.image' compose.yml)
+          version=${image##*:}
+          echo "version=${version%%-*}" >> "$GITHUB_OUTPUT"
+
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@v9.3.0
         with:
-          # Keep in step with the golangci-lint image in compose.yml.
-          version: v2.16
+          version: ${{ steps.golangci-lint.outputs.version }}
 
       - name: Test
         run: go test -race -count=1 ./...
@@ -140,10 +156,25 @@ jobs:
           raw-tag: ci-${{ matrix.target }}
           build-args: [[ .VersionArg ]]=ci-${{ github.sha }}
 
+      - name: Read the bats versions from the Dockerfile
+        id: bats-versions
+        run: |
+          bats=$(grep -oP '^FROM bats/bats:\K\S+' Dockerfile)
+          support=$(grep -oP '^ARG BATS_SUPPORT_VERSION=\K\S+' Dockerfile)
+          assert=$(grep -oP '^ARG BATS_ASSERT_VERSION=\K\S+' Dockerfile)
+          {
+            echo "bats=$bats"
+            echo "support=$support"
+            echo "assert=$assert"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Set up bats
         id: bats
         uses: bats-core/bats-action@4.1.0
         with:
+          bats-version: ${{ steps.bats-versions.outputs.bats }}
+          support-version: ${{ steps.bats-versions.outputs.support }}
+          assert-version: ${{ steps.bats-versions.outputs.assert }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Smoke test

@@ -1,6 +1,6 @@
 module [[ .GoModule ]]
 
-go 1.27.5
+go [[ .GoVersion ]]
 [[ if .UsesConfigFile ]]
 require (
 	github.com/adrg/xdg v0.5.3

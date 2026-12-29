@@ -32,7 +32,8 @@ services:
       target: builder-download
 [[- else ]]
     # Latest version: https://hub.docker.com/_/golang/tags
-    image: golang:1.27.5-trixie
+    # Keep in step with the go directive in go.mod; CI fails when they differ.
+    image: golang:[[ .GoVersion ]]-trixie
 [[- end ]]
     working_dir: /src
     environment:
@@ -83,7 +84,7 @@ services:
     profiles: ["lint"]
     user: ${FIXUID:-1000}:${FIXGID:-1000}
     # Latest version: https://hub.docker.com/r/golangci/golangci-lint/tags
-    # Keep in step with the golangci-lint-action version in .github/workflows/ci.yml.
+    # Raise the version only here: ci.yml reads it from this tag.
     image: golangci/golangci-lint:v2.16.0-alpine
     working_dir: /src
     environment:
