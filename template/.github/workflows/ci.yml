@@ -20,6 +20,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
+      - name: Check that go.mod and the golang image name the same Go version
+        run: |
+          gomod=$(grep -oP '^go \K\S+' go.mod)
+          image=$(grep -oP 'golang:\K[\d.]+' [[ if .UseDockerfile ]]Dockerfile[[ else ]]compose.yml[[ end ]])
+          if [ "$gomod" != "$image" ]; then
+            echo "::error::go.mod has Go $gomod, the golang image in [[ if .UseDockerfile ]]Dockerfile[[ else ]]compose.yml[[ end ]] has $image"
+            exit 1
+          fi
+
       - name: Set up Go
         uses: actions/setup-go@v7.1.0
         with:

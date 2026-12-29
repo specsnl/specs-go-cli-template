@@ -2,7 +2,8 @@
 # check=error=true
 
 # Latest version: https://hub.docker.com/_/golang/tags
-FROM --platform=$BUILDPLATFORM golang:1.27.5-trixie AS base
+# Keep in step with the go directive in go.mod; CI fails when they differ.
+FROM --platform=$BUILDPLATFORM golang:[[ .GoVersion ]]-trixie AS base
 
 WORKDIR /src
 

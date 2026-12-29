@@ -53,12 +53,13 @@ Run `task --list` for the full set. The ones used most:
 | `task dc:shell` | Shell into the `go-builder` service |
 
 [[ if .WithDarwin -]]
-Run `task checkall` before pushing; it mirrors CI, apart from the Go tests on macOS and the check of `actions.lock`,
-which only CI runs. Every step reports; none of them writes. `task build` runs `task lint` first, but not the tests or
-the Markdown checks.
+Run `task checkall` before pushing; it mirrors CI, apart from the Go tests on macOS and the checks of `actions.lock`
+and the Go version, which only CI runs. Every step reports; none of them writes. `task build` runs `task lint` first,
+but not the tests or the Markdown checks.
 [[- else -]]
-Run `task checkall` before pushing; it mirrors CI, apart from the check of `actions.lock`, which only CI runs. Every
-step reports; none of them writes. `task build` runs `task lint` first, but not the tests or the Markdown checks.
+Run `task checkall` before pushing; it mirrors CI, apart from the checks of `actions.lock` and the Go version, which
+only CI runs. Every step reports; none of them writes. `task build` runs `task lint` first, but not the tests or the
+Markdown checks.
 [[- end ]]
 
 A new project ships without `go.sum`. The first task that needs it — `build`, `test`, `lint`, `checkall` and the
@@ -149,6 +150,8 @@ Rulesets.
 - **Raise the version of a tool in one place.** golangci-lint[[ if .AddDocsSite ]], goreleaser and Hugo[[ else ]] and goreleaser[[ end ]] only in `compose.yml`: the
   workflows read their versions from the image tags.[[ if .WithImage ]] bats, bats-support and bats-assert only in the
   Dockerfile, where `ci.yml` reads them.[[ end ]]
+- **Raise Go in two places at once:** the `go` directive in `go.mod` and the `golang` image in [[ if .UseDockerfile ]]the Dockerfile[[ else ]]`compose.yml`[[ end ]].
+  CI fails when they differ, also on a Dependabot pull request that raises only the image.
 - **The workflows name full versions of actions, and `.github/workflows/actions.lock` holds their commits**, which are
   what GitHub runs. After changing a `uses:`, run `task actions:lock` and commit the lockfile with it: a workflow that
   doesn't match the lockfile doesn't start, and the `Actions lockfile` job fails. Dependabot updates both, in one pull

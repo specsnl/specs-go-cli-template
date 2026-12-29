@@ -33,6 +33,9 @@ RunsCommands: false
 UsesConfigFile: false
 
 computed:
+  # For go.mod and the golang image in the Dockerfile and compose.yml.
+  # Latest version: https://hub.docker.com/_/golang/tags
+  GoVersion: "1.27.5"
   GoModule: >-
     github.com/[[ .RepoName ]]
   RepoOwner: >-

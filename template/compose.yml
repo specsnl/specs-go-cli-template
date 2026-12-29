@@ -32,7 +32,8 @@ services:
       target: builder-download
 [[- else ]]
     # Latest version: https://hub.docker.com/_/golang/tags
-    image: golang:1.27.5-trixie
+    # Keep in step with the go directive in go.mod; CI fails when they differ.
+    image: golang:[[ .GoVersion ]]-trixie
 [[- end ]]
     working_dir: /src
     environment:
