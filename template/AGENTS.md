@@ -146,9 +146,8 @@ Rulesets.
 [[- end ]]
 - **`Version` stays at `internal/cmd.Version`.** [[ if .UseDockerfile ]]The Dockerfile[[ else ]]`task build`[[ end ]] and `.goreleaser.yml` inject it by that path with
   `-ldflags -X`, and a test asserts that they still do.
-- **Keep paired versions in step:** the golangci-lint image in `compose.yml` and `version` in `ci.yml`. Raise
-  goreleaser[[ if .AddDocsSite ]] and Hugo[[ end ]] only in `compose.yml`: `ci.yml` and `release.yml` read the goreleaser version from
-  its image tag[[ if .AddDocsSite ]], and `docs.yml` the Hugo version[[ end ]].
+- **Raise the version of a tool in one place.** golangci-lint[[ if .AddDocsSite ]], goreleaser and Hugo[[ else ]] and goreleaser[[ end ]] only in `compose.yml`: the
+  workflows read their versions from the image tags.
 - **The workflows name full versions of actions, and `.github/workflows/actions.lock` holds their commits**, which are
   what GitHub runs. After changing a `uses:`, run `task actions:lock` and commit the lockfile with it: a workflow that
   doesn't match the lockfile doesn't start, and the `Actions lockfile` job fails. Dependabot updates both, in one pull

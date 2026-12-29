@@ -83,7 +83,7 @@ services:
     profiles: ["lint"]
     user: ${FIXUID:-1000}:${FIXGID:-1000}
     # Latest version: https://hub.docker.com/r/golangci/golangci-lint/tags
-    # Keep in step with the golangci-lint-action version in .github/workflows/ci.yml.
+    # Raise the version only here: ci.yml reads it from this tag.
     image: golangci/golangci-lint:v2.16.0-alpine
     working_dir: /src
     environment:
