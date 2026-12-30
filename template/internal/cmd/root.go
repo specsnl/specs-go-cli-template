@@ -73,7 +73,7 @@ func newRootCmd(d deps) *cobra.Command {
 [[- end ]]
 	cmd := &cobra.Command{
 		Use:   "[[ .ProjectName ]]",
-		Short: "[[ .ProjectDescription | trimSuffix "." ]]",
+		Short: [[ .ProjectDescription | trimSuffix "." | toRawJson ]],
 
 		// Without SilenceUsage every runtime failure appends the full usage block
 		// after the message. Usage helps with a bad flag, not with a failed run.
