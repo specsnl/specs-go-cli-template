@@ -74,8 +74,12 @@ The template uses `[[ ]]` delimiters, so the `{{ }}` of the workflows, Taskfiles
 
 Put the files of an option under one conditional directory, so the condition is written once: a directory whose name
 renders empty is skipped with everything under it. Two source directories may render to the same path, so the docs
-site lives in `template/[[ if .AddDocsSite ]]docs[[ end ]]/` and merges into the `docs/` that always holds
-`design.md`.
+site lives in `template/[[ if .AddDocsSite ]]docs[[ end ]]/` and merges into the `docs/` that always holds the
+architecture pages.
+
+Those pages are in `template/docs/[[ .ArchitectureDir ]]/`, which renders to `docs/content/docs/architecture/` with the
+docs site and to `docs/architecture/` without. `internal/cmd/docs_test.go` in the project fails when their commands,
+flags, package structure or dependencies differ from the code, so change them together with the template's Go code.
 
 ```bash
 task check   # render four combinations into /tmp and run every check in each
