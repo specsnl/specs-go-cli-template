@@ -87,6 +87,7 @@ task validate             # validate the template
 task check:files          # render every case without hooks, and check its JSON, YAML, TOML and GitHub workflows
 task check:case:default   # render one case with its hooks and run the project's own checks
 task test                 # render into ../specs-go-cli-template-test to push to the test repository
+task actions:lock         # write .github/workflows/actions.lock again
 task update               # save this checkout as the local specs-go-cli-template template
 ```
 
@@ -100,6 +101,10 @@ lockfile of the actions, which needs `gh` and its extension; when the project ha
 and `task docs:build`.
 
 The images of the tools that `task check:files` uses are in `compose.yml`, where Dependabot keeps them up to date.
+
+The workflow of this repository has a lockfile of its own, `.github/workflows/actions.lock`, apart from the one the
+post-use hook writes in a new project. After changing a `uses:` in `.github/workflows/`, run `task actions:lock` and
+commit the lockfile with it: the `Actions lockfile` job fails when they don't match. Dependabot updates both.
 
 [specs-go-cli-template-test](https://github.com/specsnl/specs-go-cli-template-test) is where a render runs on
 GitHub: `task test -- --arg PublishImage=true`, then `git push --force origin main` in the render.
