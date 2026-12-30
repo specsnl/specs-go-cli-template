@@ -87,6 +87,7 @@ task validate             # validate the template
 task check:own            # check the workflow and the README of the template itself
 task check:files          # render every case without hooks, and check its files (see below)
 task check:case:default   # render one case with its hooks and run the project's own checks
+task check:macos          # render the full case and run its Go tests on this Mac, without Docker
 task test                 # render into ../specs-go-cli-template-test to push to the test repository
 task actions:lock         # write .github/workflows/actions.lock again
 task update               # save this checkout as the local specs-go-cli-template template
