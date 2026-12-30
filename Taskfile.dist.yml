@@ -11,6 +11,10 @@ vars:
   CASES:
     sh: for file in cases/*.json; do basename "$file" .json; done
 
+includes:
+  # The same task as in the generated project, here for the workflows of the template itself.
+  actions: ./template/taskfiles/Taskfile.actions.yml
+
 tasks:
 
   update:
