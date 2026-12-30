@@ -31,6 +31,18 @@ Or as a container image, `[[ .Image ]]:<version>` (scratch) or `[[ .Image ]]:<ve
 docker run --rm [[ .Image ]] version
 ```
 [[- end ]]
+[[- if .AddAction ]]
+
+In a GitHub Actions workflow, this repository is the action that installs it. The tag is also the version, so Dependabot
+raises both at once; replace `v1.2.3` with a [release](https://github.com/[[ .RepoName ]]/releases):
+
+```yaml
+- uses: [[ .RepoName ]]@v1.2.3
+- run: [[ .ProjectName ]] version
+```
+
+Called with a commit SHA or a branch, the action installs the latest stable release; set its `version` input to pin one.
+[[- end ]]
 [[- if .AddHomebrewCask ]]
 
 ### Release candidates

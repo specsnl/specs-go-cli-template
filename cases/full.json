@@ -6,6 +6,7 @@
     "AddDocsSite": true,
     "AddHomebrewCask": true,
     "SignMacBinaries": true,
+    "AddAction": true,
     "RunsCommands": true,
     "UsesConfigFile": true
 }

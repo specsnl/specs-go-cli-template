@@ -20,6 +20,10 @@ The choices that shape the code, and why. Add a row when you make one, and chang
 | `--version` is a flag of our own, not Cobra's | It shares its output with `version --dont-prettify`, so the two can't differ |
 | `Version` is injected at build time, and is `dev` without that | The git tag is the only place that holds the version |
 | The help is compared with a golden file | A command or flag that appears or disappears shows up in the diff |
+[[- if .AddAction ]]
+| The action installs the version of the tag it is called with | One version to pin, and Dependabot raises it |
+| The action downloads from the release URLs, not through the API | It needs no token and has no rate limit |
+[[- end ]]
 [[- if .RunsCommands ]]
 | Programs run through `infra.Runner`, never `os/exec` directly | The tests replace every program with a fake; depguard fails the lint on a direct import |
 | A cancelled program gets 10 seconds to exit before it is killed | It can clean up, and one that hangs doesn't block the CLI |

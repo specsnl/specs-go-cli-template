@@ -39,6 +39,9 @@ A flag is listed with the command that defines it.
 
 ```text
 [[ .ProjectName ]]/
+[[- if .AddAction ]]
+├── action.yml       # the GitHub Action that installs a released [[ .ProjectName ]]
+[[- end ]]
 ├── main.go          # cmd.ExecuteContext() with Ctrl-C, the single error print, os.Exit
 └── internal/
     ├── cmd/         # one file per Cobra command: root, version[[ if .RunsCommands ]]; deps, the test seam, in root.go[[ end ]]

@@ -53,11 +53,11 @@ Run `task --list` for the full set. The ones used most:
 | `task dc:shell` | Shell into the `go-builder` service |
 
 [[ if .WithDarwin -]]
-Run `task checkall` before pushing; it mirrors CI, apart from the Go tests on macOS and the checks of `actions.lock`
+Run `task checkall` before pushing; it mirrors CI, apart from the Go tests on macOS[[ if .AddAction ]], the action[[ end ]] and the checks of `actions.lock`
 and the Go version, which only CI runs. Every step reports; none of them writes. `task build` runs `task lint` first,
 but not the tests or the Markdown checks.
 [[- else -]]
-Run `task checkall` before pushing; it mirrors CI, apart from the checks of `actions.lock` and the Go version, which
+Run `task checkall` before pushing; it mirrors CI, apart from [[ if .AddAction ]]the action and [[ end ]]the checks of `actions.lock` and the Go version, which
 only CI runs. Every step reports; none of them writes. `task build` runs `task lint` first, but not the tests or the
 Markdown checks.
 [[- end ]]
@@ -88,6 +88,12 @@ Push a `v`-prefixed tag (`v1.2.0`, or `v1.2.0-rc.1` for a release candidate). Th
 [[- if .WithImage ]]
 - publishes `[[ .Image ]]:<version>` (scratch) and `[[ .Image ]]:<version>-debian` for linux/amd64 and
   linux/arm64.
+[[- end ]]
+[[- if .AddAction ]]
+
+The tag also releases the action in `action.yml`. Until the workflow is done, `uses: [[ .RepoName ]]@<tag>` fails on that
+tag, because its archives aren't there yet. The `Action (...)` jobs in CI install the latest stable release, so they skip
+that until there is one, and as long as the repository is private.
 [[- end ]]
 [[- if .WithSigning ]]
 
@@ -151,6 +157,10 @@ Rulesets.
 [[- end ]]
 - **`Version` stays at `internal/cmd.Version`.** [[ if .UseDockerfile ]]The Dockerfile[[ else ]]`task build`[[ end ]] and `.goreleaser.yml` inject it by that path with
   `-ldflags -X`, and a test asserts that they still do.
+[[- if .AddAction ]]
+- **`action.yml` downloads the archives by name.** Change the names in `.goreleaser.yml` and `action.yml` together; a
+  test asserts that they match.
+[[- end ]]
 - **Raise the version of a tool in one place.** golangci-lint[[ if .AddDocsSite ]], goreleaser and Hugo[[ else ]] and goreleaser[[ end ]] only in `compose.yml`: the
   workflows read their versions from the image tags.[[ if .WithImage ]] bats, bats-support and bats-assert only in the
   Dockerfile, where `ci.yml` reads them.[[ end ]]
