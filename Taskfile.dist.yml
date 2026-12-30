@@ -32,12 +32,19 @@ tasks:
     desc: Run every check of the template, and those of the project rendered for every case in cases/
     cmds:
       - task: validate
+      - task: check:own
       - task: check:files
       - for: { var: CASES }
         task: check:case:{{ .ITEM }}
 
+  check:own:
+    desc: Check the workflow and the README of the template itself
+    cmds:
+      - docker compose run --rm --no-TTY --volume "{{ .ROOT_DIR }}:/work:ro" actionlint
+      - docker compose run --rm --no-TTY --volume "{{ .ROOT_DIR }}:/work:ro" lychee README.md
+
   check:files:
-    desc: Render every case without hooks, and check its JSON, YAML, TOML and GitHub workflows
+    desc: Render every case without hooks, and check its JSON, YAML, TOML, GitHub workflows and links
     cmds:
       - for: { var: CASES }
         task: check:files:one
@@ -66,6 +73,7 @@ tasks:
       # actionlint only finds the workflows and local actions of a git repository.
       - git init --quiet "{{ .DIR }}"
       - docker compose run --rm --no-TTY --volume "{{ .DIR }}:/work:ro" actionlint
+      - docker compose run --rm --no-TTY --volume "{{ .DIR }}:/work:ro" lychee "./**/*.md"
     requires:
       vars: [CASE]
 

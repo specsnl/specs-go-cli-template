@@ -84,7 +84,8 @@ flags, package structure or dependencies differ from the code, so change them to
 ```bash
 task check                # validate, check:files and check:case for every case
 task validate             # validate the template
-task check:files          # render every case without hooks, and check its JSON, YAML, TOML and GitHub workflows
+task check:own            # check the workflow and the README of the template itself
+task check:files          # render every case without hooks, and check its files (see below)
 task check:case:default   # render one case with its hooks and run the project's own checks
 task test                 # render into ../specs-go-cli-template-test to push to the test repository
 task actions:lock         # write .github/workflows/actions.lock again
@@ -93,14 +94,20 @@ task update               # save this checkout as the local specs-go-cli-templat
 
 A case is a values file in `cases/`; what it leaves out gets its default. CI runs every file in that directory, on
 each pull request and every week, so a new case only needs a new file: `default`, `full` (every option), `minimal` (no
-Dockerfile, linux only), `darwin` (darwin only, with the cask; `PublishImage` is set and must drop out) and
-`special-characters`.
+Dockerfile, linux only), `darwin` (darwin only, with the cask; `PublishImage` is set and must drop out),
+`commands-only` and `config-only` (`RunsCommands` and `UsesConfigFile` each without the other) and `special-characters`.
 
 In each, `task check:case:<case>` runs `task checkall`, `task build` and `task release:dry-run`, and verifies the
 lockfile of the actions, which needs `gh` and its extension; when the project has them it also runs `task image:smoke`
 and `task docs:build`.
 
-The images of the tools that `task check:files` uses are in `compose.yml`, where Dependabot keeps them up to date.
+`task check:files` checks the JSON, YAML, TOML and GitHub workflows, and the links between the Markdown files.
+
+The images of the tools for `task check:own` and `task check:files` are in `compose.yml`, where Dependabot keeps them up
+to date.
+
+To block a merge on a failing CI, require the `CI gate` check in a ruleset of this repository: it fails when any other
+job does, and its name doesn't change with the cases.
 
 The workflow of this repository has a lockfile of its own, `.github/workflows/actions.lock`, apart from the one the
 post-use hook writes in a new project. After changing a `uses:` in `.github/workflows/`, run `task actions:lock` and
