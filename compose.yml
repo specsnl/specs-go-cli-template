@@ -1,0 +1,15 @@
+# The tools of `task check:files`, which mounts the render to check at /work.
+services:
+  actionlint:
+    profiles: [check]
+    # Latest version: https://github.com/kjanat/actionlint/pkgs/container/actionlint
+    image: ghcr.io/kjanat/actionlint:1.17.1
+    network_mode: none
+    working_dir: /work
+
+  yq:
+    profiles: [check]
+    # Latest version: https://hub.docker.com/r/mikefarah/yq/tags
+    image: mikefarah/yq:4.55.1
+    network_mode: none
+    working_dir: /work

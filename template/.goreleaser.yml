@@ -72,7 +72,7 @@ homebrew_casks:
       name: homebrew-tap
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
     homepage: "https://github.com/[[ .RepoName ]]"
-    description: "[[ .ProjectDescription | trimSuffix "." ]]"
+    description: [[ .ProjectDescription | trimSuffix "." | toRawJson ]]
     directory: Casks
     # Homebrew runs `[[ .ProjectName ]] completion bash|zsh|fish` at install, and
     # installs the scripts where each shell looks for them.

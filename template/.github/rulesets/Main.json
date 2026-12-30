@@ -64,6 +64,24 @@
             "integration_id": 15368
           },
 [[- end ]]
+[[- if .WithImage ]]
+          {
+            "context": "Image (binary, linux/amd64)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Image (binary, linux/arm64)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Image (debian, linux/amd64)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Image (debian, linux/arm64)",
+            "integration_id": 15368
+          },
+[[- end ]]
           {
             "context": "Markdown gate",
             "integration_id": 15368

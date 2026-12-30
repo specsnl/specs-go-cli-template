@@ -19,7 +19,7 @@ enableGitInfo = true
     unsafe = true
 
 [params]
-  description = "[[ .ProjectDescription ]]"
+  description = [[ .ProjectDescription | toRawJson ]]
 
   # The favicons in static/ are picked up by name; the logo needs naming here.
   [params.navbar]

@@ -1,0 +1,11 @@
+{
+    "ProjectName": "demo-cli",
+    "RepoName": "specsnl/demo-cli",
+    "DocsDomain": "demo-cli.specs.dev",
+    "PublishImage": true,
+    "AddDocsSite": true,
+    "AddHomebrewCask": true,
+    "SignMacBinaries": true,
+    "RunsCommands": true,
+    "UsesConfigFile": true
+}

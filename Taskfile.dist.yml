@@ -6,8 +6,10 @@ silent: true
 vars:
   SPECS_TEMPLATE_NAME: specs-go-cli-template
   SPECS_TEMPLATE_TEST_NAME: '{{ .SPECS_TEMPLATE_NAME }}-test'
-  # Where `task check` renders its combinations; each is removed and rendered again.
+  # Where the checks render the cases; each render is removed and made again.
   RENDER_DIR: '{{ .RENDER_DIR | default "/tmp/specs-go-cli-template-check" }}'
+  CASES:
+    sh: for file in cases/*.json; do basename "$file" .json; done
 
 tasks:
 
@@ -17,62 +19,80 @@ tasks:
     cmds:
       - specs template save . "{{ .SPECS_TEMPLATE_NAME }}" --force
 
-  check:
-    desc: Render four combinations of the template and run every check in each
-    summary: |
-      Renders into {{ .RENDER_DIR }}, from this checkout:
-
-        default   the project.yml defaults (Dockerfile, linux and darwin)
-        full      every option: published image, docs site, Homebrew cask, command runner, config file
-        minimal   no Dockerfile, linux only
-        darwin    darwin only, with the Homebrew cask; PublishImage is set and must drop out
-
-      In each it commits, tags v0.1.0, and runs `task checkall`, `task build` and
-      `task release:dry-run`, and verifies actions.lock; in full also `task image:smoke`
-      and `task docs:build`. Every render runs its own post-use hooks, so this needs
-      Docker, the specs CLI, and a logged-in gh with the actions-lock extension.
+  validate:
+    desc: Validate the specs template
     cmds:
-      - task: check:one
-        vars:
-          NAME: default
-      - task: check:one
-        vars:
-          NAME: full
-          ARGS: >-
-            --arg ProjectName=demo-cli --arg RepoName=specsnl/demo-cli --arg DocsDomain=demo-cli.specs.dev
-            --arg PublishImage=true --arg AddDocsSite=true --arg AddHomebrewCask=true --arg SignMacBinaries=true
-            --arg RunsCommands=true
-            --arg UsesConfigFile=true
-          EXTRA: image:smoke docs:build
-      - task: check:one
-        vars:
-          NAME: minimal
-          ARGS: --arg ProjectName=mini --arg RepoName=specsnl/mini --arg UseDockerfile=false --arg Platforms=linux
-      - task: check:one
-        vars:
-          NAME: darwin
-          ARGS: >-
-            --arg ProjectName=mac-tool --arg RepoName=specsnl/mac-tool --arg Platforms=darwin
-            --arg AddHomebrewCask=true --arg SignMacBinaries=true --arg PublishImage=true
+      - specs template validate . --strict
 
-  check:one:
+  check:
+    desc: Run every check of the template, and those of the project rendered for every case in cases/
+    cmds:
+      - task: validate
+      - task: check:files
+      - for: { var: CASES }
+        task: check:case:{{ .ITEM }}
+
+  check:files:
+    desc: Render every case without hooks, and check its JSON, YAML, TOML and GitHub workflows
+    cmds:
+      - for: { var: CASES }
+        task: check:files:one
+        vars:
+          CASE: '{{ .ITEM }}'
+
+  check:files:one:
     internal: true
     vars:
-      DIR: '{{ .RENDER_DIR }}/{{ .NAME }}'
+      DIR: '{{ .RENDER_DIR }}/files/{{ .CASE }}'
     cmds:
-      - echo "── {{ .NAME }}"
+      - echo "── files of {{ .CASE }}"
+      - rm -rf "{{ .DIR }}"
+      - mkdir -p "{{ .RENDER_DIR }}/files"
+      - specs use ./ "{{ .DIR }}" --use-defaults --yes --no-hooks --values "cases/{{ .CASE }}.json"
+      - |
+        docker compose run --rm --no-TTY --volume "{{ .DIR }}:/work:ro" --entrypoint sh yq -c '
+          find . -type f \( -name "*.json" -o -name "*.yml" -o -name "*.yaml" -o -name "*.toml" \) -print > /tmp/files
+          status=0
+          while read -r file; do
+            case "$file" in *.json) format=json ;; *.toml) format=toml ;; *) format=yaml ;; esac
+            yq --input-format "$format" --output-format json . "$file" > /dev/null || { echo "Invalid $format: $file" >&2; status=1; }
+          done < /tmp/files
+          exit $status
+        '
+      # actionlint only finds the workflows and local actions of a git repository.
+      - git init --quiet "{{ .DIR }}"
+      - docker compose run --rm --no-TTY --volume "{{ .DIR }}:/work:ro" actionlint
+    requires:
+      vars: [CASE]
+
+  check:case:*:
+    desc: Render one case with its hooks and run the checks of the project, e.g. "task check:case:default"
+    summary: |
+      Renders the case into {{ .RENDER_DIR }}, from this checkout. In the render it commits,
+      tags v0.1.0, runs `task checkall`, `task build` and `task release:dry-run`, and verifies
+      actions.lock; when the project has them also `task image:smoke` and `task docs:build`.
+
+      The render runs its own post-use hooks, so this needs Docker, the specs CLI, and a
+      logged-in gh with the actions-lock extension.
+    vars:
+      CASE: '{{ index .MATCH 0 }}'
+      # Docker Compose names the containers and volumes after this directory.
+      DIR: '{{ .RENDER_DIR }}/{{ .SPECS_TEMPLATE_NAME }}-{{ .CASE }}'
+    cmds:
+      - echo "── {{ .CASE }}"
       - rm -rf "{{ .DIR }}"
       - mkdir -p "{{ .RENDER_DIR }}"
-      - specs use ./ "{{ .DIR }}" --use-defaults --yes {{ .ARGS }}
+      - specs use ./ "{{ .DIR }}" --use-defaults --yes --values "cases/{{ .CASE }}.json"
+      - defer: docker compose --project-directory "{{ .DIR }}" --profile "*" down --remove-orphans
       - git -C "{{ .DIR }}" -c user.name=check -c user.email=check@example.invalid commit --quiet --no-verify -m "Initial commit"
       - git -C "{{ .DIR }}" tag v0.1.0
       - for: [checkall, build, release:dry-run]
-        cmd: cd "{{ .DIR }}" && task {{ .ITEM }}
-      - cd "{{ .DIR }}" && task actions:lock -- --verify
-      - for: { var: EXTRA }
-        cmd: cd "{{ .DIR }}" && task {{ .ITEM }}
-    requires:
-      vars: [NAME]
+        cmd: task --dir "{{ .DIR }}" {{ .ITEM }}
+      - task --dir "{{ .DIR }}" actions:lock -- --verify
+      - cmd: task --dir "{{ .DIR }}" image:smoke
+        if: test -f "{{ .DIR }}/taskfiles/Taskfile.image.yml"
+      - cmd: task --dir "{{ .DIR }}" docs:build
+        if: test -f "{{ .DIR }}/taskfiles/Taskfile.docs.yml"
 
   test:
     desc: Render the template into ../{{ .SPECS_TEMPLATE_TEST_NAME }} to push to the test repository
@@ -109,7 +129,7 @@ tasks:
     status:
       - test ! -d "{{ .SPECS_TEMPLATE_TEST_NAME }}"
     cmds:
-      - cd "{{ .SPECS_TEMPLATE_TEST_NAME }}" && docker compose --profile "*" down --remove-orphans
+      - docker compose --project-directory "{{ .SPECS_TEMPLATE_TEST_NAME }}" --profile "*" down --remove-orphans
       - rm -rf "{{ .SPECS_TEMPLATE_TEST_NAME }}"
       - specs template delete "{{ .SPECS_TEMPLATE_TEST_NAME }}"
 

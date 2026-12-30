@@ -1,0 +1,8 @@
+{
+    "ProjectName": "mac-tool",
+    "RepoName": "specsnl/mac-tool",
+    "Platforms": "darwin",
+    "AddHomebrewCask": true,
+    "SignMacBinaries": true,
+    "PublishImage": true
+}
