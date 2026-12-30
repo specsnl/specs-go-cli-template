@@ -107,8 +107,9 @@ and `task docs:build`.
 The images of the tools for `task check:own` and `task check:files` are in `compose.yml`, where Dependabot keeps them up
 to date.
 
-To block a merge on a failing CI, require the `CI gate` check in a ruleset of this repository: it fails when any other
-job does, and its name doesn't change with the cases.
+The ruleset for `main` requires the `CI gate` check: it fails when any other job does, and its name doesn't change with
+the cases. The ruleset is in `.github/rulesets/`, but GitHub does not read it from there: import it under the
+repository's Settings → Rules → Rulesets after changing it.
 
 The workflow of this repository has a lockfile of its own, `.github/workflows/actions.lock`, apart from the one the
 post-use hook writes in a new project. After changing a `uses:` in `.github/workflows/`, run `task actions:lock` and
