@@ -77,6 +77,22 @@ tasks:
     requires:
       vars: [CASE]
 
+  check:macos:
+    desc: Render the full case without hooks, and run its Go tests on this Mac instead of in Docker
+    summary: |
+      The projects run their tests on macOS too, and the ruleset requires it. Docker only
+      runs them on Linux, and GitHub's macOS runners have no Docker, so this uses the Go of
+      the machine. Go downloads the version in go.mod itself when it has another.
+    platforms: [darwin]
+    vars:
+      DIR: '{{ .RENDER_DIR }}/macos'
+    cmds:
+      - rm -rf "{{ .DIR }}"
+      - mkdir -p "{{ .RENDER_DIR }}"
+      - specs use ./ "{{ .DIR }}" --use-defaults --yes --no-hooks --values cases/full.json
+      - go -C "{{ .DIR }}" mod tidy
+      - go -C "{{ .DIR }}" test -race -count=1 ./...
+
   check:case:*:
     desc: Render one case with its hooks and run the checks of the project, e.g. "task check:case:default"
     summary: |
