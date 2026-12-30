@@ -1,0 +1,6 @@
+{
+    "ProjectName": "mini",
+    "RepoName": "specsnl/mini",
+    "UseDockerfile": false,
+    "Platforms": "linux"
+}

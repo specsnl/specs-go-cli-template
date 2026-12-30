@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '23 4 * * 1'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  files:
+    name: Rendered files
+    runs-on: ubuntu-26.04
+    outputs:
+      cases: ${{ steps.cases.outputs.cases }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: List the cases
+        id: cases
+        run: echo "cases=$(jq --null-input --compact-output '[inputs | input_filename | ltrimstr("cases/") | rtrimstr(".json")]' cases/*.json)" >> "$GITHUB_OUTPUT"
+      - name: Install Task
+        uses: go-task/setup-task@v2
+        with:
+          version: 3.x
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install the Specs CLI
+        uses: specsnl/specs-cli@v0.0.21
+      - name: Validate the template
+        run: task validate
+      - name: Check the rendered files
+        run: task check:files
+
+  black-box:
+    name: Black box (${{ matrix.case }})
+    needs: [files]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ${{ fromJSON(needs.files.outputs.cases) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Install Task
+        uses: go-task/setup-task@v2
+        with:
+          version: 3.x
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install the Specs CLI
+        uses: specsnl/specs-cli@v0.0.21
+      - name: Install the actions-lock extension of gh
+        run: gh extension install github/gh-actions-lock --pin v0.5.1
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Render the case and run its checks
+        run: task "check:case:$CASE"
+        env:
+          CASE: ${{ matrix.case }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

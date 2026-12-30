@@ -78,15 +78,24 @@ site lives in `template/[[ if .AddDocsSite ]]docs[[ end ]]/` and merges into the
 `design.md`.
 
 ```bash
-task check   # render four combinations into /tmp and run every check in each
-task test    # render into ../specs-go-cli-template-test to push to the test repository
-task update  # save this checkout as the local specs-go-cli-template template
+task check                # validate, check:files and check:case for every case
+task validate             # validate the template
+task check:files          # render every case without hooks, and check its JSON, YAML, TOML and GitHub workflows
+task check:case:default   # render one case with its hooks and run the project's own checks
+task test                 # render into ../specs-go-cli-template-test to push to the test repository
+task update               # save this checkout as the local specs-go-cli-template template
 ```
 
-`task check` renders the defaults, every option, the minimal combination (no Dockerfile, linux only) and a darwin-only
-one with the cask. In each it runs `task checkall`, `task build` and `task release:dry-run`, and verifies the lockfile
-of the actions, which needs `gh` and its extension; in the full one it also runs `task image:smoke` and
-`task docs:build`.
+A case is a values file in `cases/`; what it leaves out gets its default. CI runs every file in that directory, on
+each pull request and every week, so a new case only needs a new file: `default`, `full` (every option), `minimal` (no
+Dockerfile, linux only), `darwin` (darwin only, with the cask; `PublishImage` is set and must drop out) and
+`special-characters`.
+
+In each, `task check:case:<case>` runs `task checkall`, `task build` and `task release:dry-run`, and verifies the
+lockfile of the actions, which needs `gh` and its extension; when the project has them it also runs `task image:smoke`
+and `task docs:build`.
+
+The images of the tools that `task check:files` uses are in `compose.yml`, where Dependabot keeps them up to date.
 
 [specs-go-cli-template-test](https://github.com/specsnl/specs-go-cli-template-test) is where a render runs on
 GitHub: `task test -- --arg PublishImage=true`, then `git push --force origin main` in the render.
