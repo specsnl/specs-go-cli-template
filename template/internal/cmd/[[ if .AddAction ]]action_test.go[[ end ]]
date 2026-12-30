@@ -1,0 +1,30 @@
+package cmd_test
+
+import (
+	"strings"
+	"testing"
+)
+
+// The action builds the names of the files it downloads itself. Changing them
+// in .goreleaser.yml alone would break it, and only after the next release.
+func TestAction_DownloadsWhatGoreleaserPublishes(t *testing.T) {
+	for file, fragments := range map[string][]string{
+		".goreleaser.yml": {
+			`name_template: "[[ .ProjectName ]]_{{ .Os }}_{{ .Arch }}"`,
+			"formats: [tar.gz]",
+			`name_template: "checksums.txt"`,
+		},
+		"action.yml": {
+			`archive="[[ .ProjectName ]]_${os}_${arch}.tar.gz"`,
+			`for file in "$archive" checksums.txt; do`,
+		},
+	} {
+		content := readRepoFile(t, file)
+
+		for _, fragment := range fragments {
+			if !strings.Contains(content, fragment) {
+				t.Errorf("%s lacks %q; change the names in .goreleaser.yml and action.yml together", file, fragment)
+			}
+		}
+	}
+}

@@ -4,5 +4,6 @@
     "Platforms": "darwin",
     "AddHomebrewCask": true,
     "SignMacBinaries": true,
+    "AddAction": true,
     "PublishImage": true
 }

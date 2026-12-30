@@ -16,6 +16,9 @@ test
 .goreleaser.yml
 .hadolint.yml
 .markdownlint-cli2.yaml
+[[- if .AddAction ]]
+action.yml
+[[- end ]]
 AGENTS.md
 CLAUDE.md
 compose.yml
