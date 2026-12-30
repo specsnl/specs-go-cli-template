@@ -1,9 +1,18 @@
-# The tools of `task check:files`, which mounts the render to check at /work.
+# The tools of `task check:own` and `task check:files`, which mount what they check at /work.
 services:
   actionlint:
     profiles: [check]
     # Latest version: https://github.com/kjanat/actionlint/pkgs/container/actionlint
     image: ghcr.io/kjanat/actionlint:1.17.1
+    network_mode: none
+    working_dir: /work
+
+  lychee:
+    profiles: [check]
+    # Latest version: https://hub.docker.com/r/lycheeverse/lychee/tags
+    image: lycheeverse/lychee:0.24.2
+    # Only the links between files are checked: a website that is down fails no build.
+    entrypoint: [lychee, --offline, --include-fragments, --no-progress]
     network_mode: none
     working_dir: /work
 
