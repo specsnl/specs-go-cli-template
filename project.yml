@@ -47,6 +47,9 @@ computed:
     [[ .ProjectName | toConstantCase ]]_VERSION
   Image: >-
     ghcr.io/[[ .RepoName ]]
+  # The architecture pages: in the docs site, or plain Markdown without one.
+  ArchitectureDir: >-
+    [[ if .AddDocsSite ]]content/docs/architecture[[ else ]]architecture[[ end ]]
   Year: >-
     [[ now | date "2006" ]]
 

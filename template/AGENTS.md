@@ -119,9 +119,13 @@ Rulesets.
   and nothing without. What a user should read goes to the command's own streams.
 - **Sentinel errors are always wrapped with `%w`**, so `errors.Is` keeps matching through every layer that adds
   context.
-- **Code changes require tests and docs.** Add or update `*_test.go` files covering the changed behaviour, and
-  update [docs/design.md](./docs/design.md) when the change affects a documented design decision. Update the
-  README only when what [[ .ProjectName ]] *is*, or how it is installed, changes.
+- **Code changes require tests and docs, in the same change.** Add or update `*_test.go` files covering the changed
+  behaviour, and update the architecture pages in `docs/[[ .ArchitectureDir ]]/`: `overview.md` for commands, flags,
+  packages and how a command runs, `decisions.md` for design choices and dependencies. Update the README only when
+  what [[ .ProjectName ]] *is*, or how it is installed, changes.
+- **`internal/cmd/docs_test.go` keeps the architecture pages in step with the code.** It fails when a command, flag,
+  package or direct dependency is missing from them, or is listed but gone. It can't check the prose: reread that
+  yourself.
 - **Tests default to stdlib `testing`.** No test framework dependency. Prefer table-driven tests, and drive
   commands through `cmd.NewRootCmd()` with `SetOut`/`SetErr` pointed at buffers, so a test asserts on exactly
   what reaches each stream.
@@ -162,27 +166,14 @@ Rulesets.
 
 ## Package layout
 
-```text
-[[ .ProjectName ]]/
-├── main.go          # cmd.ExecuteContext() with Ctrl-C, the single error print, os.Exit
-└── internal/
-    ├── cmd/         # one file per Cobra command: root, version[[ if .RunsCommands ]]; deps, the test seam, in root.go[[ end ]]
-[[- if .UsesConfigFile ]]
-    ├── config/      # finds and decodes [[ .ProjectName ]].yml
-[[- end ]]
-[[- if .RunsCommands ]]
-    ├── infra/       # the Runner every program runs through
-    │   └── infratest/   # the fake Runner for the tests
-[[- end ]]
-    └── util/
-        └── exit/    # the exit codes, and the error that carries one out of a command
-```
+The annotated tree is in [overview.md](./docs/[[ .ArchitectureDir ]]/overview.md#package-structure).
 
 ## Documentation
 
 | File | Description |
 |---|---|
-| [docs/design.md](./docs/design.md) | The design: goals, decisions, CLI, package structure |
+| [overview.md](./docs/[[ .ArchitectureDir ]]/overview.md) | Goals, commands and flags, package structure, how a command runs |
+| [decisions.md](./docs/[[ .ArchitectureDir ]]/decisions.md) | The design choices and the dependencies, with their reasons |
 [[- if .AddDocsSite ]]
 | `docs/content/` | The Hugo site on the Hextra theme, published at <https://[[ .DocsDomain ]]/> by the `Deploy Documentation` workflow on pushes to `main` that touch `docs/` or `compose.yml` |
 [[- end ]]
