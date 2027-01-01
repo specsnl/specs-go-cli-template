@@ -10,7 +10,7 @@ services:
   lychee:
     profiles: [check]
     # Latest version: https://hub.docker.com/r/lycheeverse/lychee/tags
-    image: lycheeverse/lychee:0.24.2
+    image: lycheeverse/lychee:0.25.0
     # Only the links between files are checked: a website that is down fails no build.
     entrypoint: [lychee, --offline, --include-fragments, --no-progress]
     network_mode: none
