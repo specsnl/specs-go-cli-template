@@ -212,31 +212,21 @@ jobs:
         id: release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PRIVATE: ${{ github.event.repository.private }}
         run: |
-          tag=$(gh release list --exclude-drafts --exclude-pre-releases --json tagName,isLatest --jq '.[] | select(.isLatest).tagName')
-          if [ "$PRIVATE" = true ]; then
-            echo "::notice::The action can't download from a private repository, so installing a release is not tested."
-          elif [ -z "$tag" ]; then
-            echo "::notice::There is no stable release yet, so installing one is not tested."
-          else
-            echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          fi
+          tag=$(gh release view --json tagName --jq .tagName)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       # Called by path the action has no release tag to follow, so this installs
       # the latest stable release.
       - name: Install the latest release
-        if: steps.release.outputs.tag
         uses: ./
 
       - name: Check that [[ .ProjectName ]] is on the PATH
-        if: steps.release.outputs.tag
         env:
           TAG: ${{ steps.release.outputs.tag }}
         run: '[[ .ProjectName ]] --version | grep -Fx "${TAG#v}"'
 
       - name: Install a given version
-        if: steps.release.outputs.tag
         uses: ./
         with:
           version: ${{ steps.release.outputs.tag }}
