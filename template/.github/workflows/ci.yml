@@ -188,9 +188,11 @@ jobs:
 [[- if .AddAction ]]
 
   # Tests published releases, not the code of the pull request, so the ruleset
-  # doesn't require it: a broken release would block its own fix.
+  # doesn't require it: a broken release would block its own fix. The action can't
+  # download from a private repository, so the job waits until it is public.
   action:
     name: Action (${{ matrix.runner }})
+    if: ${{ !github.event.repository.private }}
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
