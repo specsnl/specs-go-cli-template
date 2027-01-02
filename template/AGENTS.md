@@ -5,7 +5,7 @@
 
 [[ .ProjectDescription ]] Scaffolded from
 [`specsnl/specs-go-cli-template`](https://github.com/specsnl/specs-go-cli-template); structure and conventions
-mirror [`specsnl/labelsync`](https://github.com/specsnl/labelsync) and
+mirror [`specsnl/gh-labelsync`](https://github.com/specsnl/gh-labelsync) and
 [`specsnl/tofu-age`](https://github.com/specsnl/tofu-age).
 
 ## Commands

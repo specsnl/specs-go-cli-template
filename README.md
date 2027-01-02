@@ -3,7 +3,7 @@
 A [Specs](https://github.com/specsnl/specs-cli) template for Go CLI projects.
 
 It holds what the specsnl Go CLIs ([specs-cli](https://github.com/specsnl/specs-cli),
-[labelsync](https://github.com/specsnl/labelsync), [gh-release-changes](https://github.com/specsnl/gh-release-changes)
+[labelsync](https://github.com/specsnl/gh-labelsync), [gh-release-changes](https://github.com/specsnl/gh-release-changes)
 and [tofu-age](https://github.com/specsnl/tofu-age)) have in common:
 
 - a Cobra command tree with `version` and `--version`, the version injected at build time, and tests;
