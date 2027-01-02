@@ -46,7 +46,7 @@ jobs:
           echo "version=${version%%-*}" >> "$GITHUB_OUTPUT"
 
       - name: Run golangci-lint
-        uses: golangci/golangci-lint-action@v9.3.0
+        uses: golangci/golangci-lint-action@v10.0.0
         with:
           version: ${{ steps.golangci-lint.outputs.version }}
 
@@ -146,7 +146,7 @@ jobs:
 
       - name: Build the runtime image
         id: build
-        uses: specsnl/github-actions/build-image@3.1.0
+        uses: specsnl/github-actions/build-image@3.2.1
         with:
           platform: ${{ matrix.runner.platform }}
           image-name: [[ .Image ]]
