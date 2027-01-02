@@ -92,8 +92,9 @@ Push a `v`-prefixed tag (`v1.2.0`, or `v1.2.0-rc.1` for a release candidate). Th
 [[- if .AddAction ]]
 
 The tag also releases the action in `action.yml`. Until the workflow is done, `uses: [[ .RepoName ]]@<tag>` fails on that
-tag, because its archives aren't there yet. The `Action (...)` jobs in CI install the latest stable release, so they skip
-that until there is one, and as long as the repository is private.
+tag, because its archives aren't there yet. The `Action (...)` jobs in CI install the latest stable release. They are
+skipped as long as the repository is private, and fail in a public one until there is a stable release, so release right
+after making it public. The ruleset doesn't require them.
 [[- end ]]
 [[- if .WithSigning ]]
 
